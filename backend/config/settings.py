@@ -17,7 +17,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 # ── Security ─────────────────────────────────────────────────────────────────
-SECRET_KEY = os.environ["SECRET_KEY"]  # hard fail if missing — intentional
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "SECRET_KEY is not set. Copy backend/.env.example to backend/.env and fill in a value."
+    )
 
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
@@ -127,3 +132,4 @@ REST_FRAMEWORK = {
 # ── CORS ──────────────────────────────────────────────────────────────────────
 _cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 CORS_ALLOWED_ORIGINS = [o.strip() for o in _cors_origins.split(",") if o.strip()]
+# shortcut: no origin format validation, validate manually when adding staging/production origins

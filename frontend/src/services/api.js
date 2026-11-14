@@ -10,7 +10,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 s — fail fast in development
+  timeout: 10000, // shortcut: fixed timeout, make per-request in Part 2+ for slow endpoints (upload, reports)
 })
 
 export default api
