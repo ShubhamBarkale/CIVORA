@@ -1,0 +1,557 @@
+{
+  "nodes": [
+    {
+      "id": "_agents_skills_ponytail_skill_ponytail",
+      "label": "Ponytail (Lazy Senior Dev Mode)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_skill_smallest_complete_change",
+      "label": "Smallest Complete Change Principle",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L23-33",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Decision hierarchy: 1) skip unneeded features, 2) reuse codebase helpers, 3) stdlib/platform, 4) installed dependency, 5) one-liner, 6) minimum code. Deletion beats addition. No abstraction or boilerplate nobody asked for."
+    },
+    {
+      "id": "_agents_skills_ponytail_skill_levels",
+      "label": "Ponytail Levels (lite/full/ultra)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L46-52",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_skill_shortcut_comment",
+      "label": "Shortcut Comment Convention",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L42",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "A shortcut with a known limit gets a code comment: `shortcut: <the limit>, <when to upgrade>`. This is technical debt tracking baked into the coding convention."
+    },
+    {
+      "id": "_agents_skills_ponytail_skill_never_cut",
+      "label": "Never-Cut Rules",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L44",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for. These are the safety constraints on the laziness principle."
+    },
+    {
+      "id": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "label": "Ponytail Audit (Whole-Repo Quality Audit)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_audit_skill_audit_categories",
+      "label": "Audit Finding Categories (Bug/Risk/Scale/Test/Speed/Lean)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": "L30-55",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_audit_skill_audit_output_format",
+      "label": "Audit Output Format (Must fix / Should fix / Nice to have)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": "L69-103",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_review_skill_ponytail_review",
+      "label": "Ponytail Review (Change Quality Review)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_review_skill_review_categories",
+      "label": "Review Finding Categories (Bug/Risk/Scale/Test/Speed/Lean)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": "L30-55",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_review_skill_review_output_format",
+      "label": "Review Output Format (Must fix / Should fix / Nice to have)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": "L69-101",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "label": "Ponytail Debt (Shortcut Debt Ledger)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_debt_skill_debt_scan",
+      "label": "Debt Scan (grep for shortcut/ponytail markers)",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md",
+      "source_location": "L13-24",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "label": "Ponytail Gain (Benchmark Scoreboard)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "_agents_skills_ponytail_gain_skill_benchmark_results",
+      "label": "Ponytail 5 Benchmark Results",
+      "file_type": "concept",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L14-39",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "39 tasks × 5 runs on Opus 5.5: 53% fewer lines, 45% fewer output tokens, 26% less cost, 41% less time. Hidden checks 97% vs 96%. Tests where logic needs one: 98% vs 68%."
+    },
+    {
+      "id": "_agents_skills_ponytail_gain_skill_honesty_boundary",
+      "label": "Honesty Boundary (No per-repo savings claims)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L42-48",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Never print a per-repo savings number because the unbuilt version was never written, so there is no real baseline. Only real per-repo figures come from /ponytail-debt."
+    },
+    {
+      "id": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "label": "Ponytail Help (Quick Reference Card)",
+      "file_type": "document",
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "agents_ponytail_rules",
+      "label": "Ponytail Rules (AGENTS.md)",
+      "file_type": "rationale",
+      "source_file": "C:\\CIVORA\\AGENTS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Root-level agent instruction file that enforces ponytail mode on all agents. Contains the core smallest-complete-change decision hierarchy and the shortcut comment convention. Applies to agents working on the ponytail repo itself."
+    }
+  ],
+  "edges": [
+    {
+      "source": "_agents_skills_ponytail_skill_ponytail",
+      "target": "_agents_skills_ponytail_skill_smallest_complete_change",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_skill_ponytail",
+      "target": "_agents_skills_ponytail_skill_levels",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_skill_ponytail",
+      "target": "_agents_skills_ponytail_skill_shortcut_comment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_skill_ponytail",
+      "target": "_agents_skills_ponytail_skill_never_cut",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "target": "_agents_skills_ponytail_audit_skill_audit_categories",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "target": "_agents_skills_ponytail_audit_skill_audit_output_format",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": "L69",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "target": "_agents_skills_ponytail_skill_shortcut_comment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_review_skill_ponytail_review",
+      "target": "_agents_skills_ponytail_review_skill_review_categories",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_review_skill_ponytail_review",
+      "target": "_agents_skills_ponytail_review_skill_review_output_format",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": "L69",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_review_skill_ponytail_review",
+      "target": "_agents_skills_ponytail_skill_shortcut_comment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "target": "_agents_skills_ponytail_skill_shortcut_comment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md",
+      "source_location": "L9-10",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "target": "_agents_skills_ponytail_debt_skill_debt_scan",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "target": "_agents_skills_ponytail_gain_skill_benchmark_results",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "target": "_agents_skills_ponytail_gain_skill_honesty_boundary",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_gain_skill_honesty_boundary",
+      "target": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "target": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "target": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_skill_ponytail",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_review_skill_ponytail_review",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_audit_skill_ponytail_audit",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_debt_skill_ponytail_debt",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_gain_skill_ponytail_gain",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_help_skill_ponytail_help",
+      "target": "_agents_skills_ponytail_skill_levels",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md",
+      "source_location": "L13-21",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_ponytail_rules",
+      "target": "_agents_skills_ponytail_skill_ponytail",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\CIVORA\\AGENTS.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "agents_ponytail_rules",
+      "target": "_agents_skills_ponytail_skill_smallest_complete_change",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\AGENTS.md",
+      "source_location": "L9-18",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_ponytail_rules",
+      "target": "_agents_skills_ponytail_skill_shortcut_comment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\AGENTS.md",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_ponytail_rules",
+      "target": "_agents_skills_ponytail_skill_never_cut",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\AGENTS.md",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_audit_skill_audit_categories",
+      "target": "_agents_skills_ponytail_review_skill_review_categories",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "_agents_skills_ponytail_audit_skill_audit_output_format",
+      "target": "_agents_skills_ponytail_review_skill_review_output_format",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "ponytail_skill_suite",
+      "label": "Ponytail Skill Suite",
+      "nodes": [
+        "_agents_skills_ponytail_skill_ponytail",
+        "_agents_skills_ponytail_audit_skill_ponytail_audit",
+        "_agents_skills_ponytail_review_skill_ponytail_review",
+        "_agents_skills_ponytail_debt_skill_ponytail_debt",
+        "_agents_skills_ponytail_gain_skill_ponytail_gain",
+        "_agents_skills_ponytail_help_skill_ponytail_help"
+      ],
+      "relation": "participate_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md"
+    },
+    {
+      "id": "shortcut_debt_tracking_flow",
+      "label": "Shortcut Debt Tracking Flow",
+      "nodes": [
+        "_agents_skills_ponytail_skill_shortcut_comment",
+        "_agents_skills_ponytail_debt_skill_ponytail_debt",
+        "_agents_skills_ponytail_debt_skill_debt_scan",
+        "_agents_skills_ponytail_gain_skill_honesty_boundary"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md"
+    },
+    {
+      "id": "quality_review_shared_methodology",
+      "label": "Shared Quality Review Methodology (Audit & Review)",
+      "nodes": [
+        "_agents_skills_ponytail_audit_skill_ponytail_audit",
+        "_agents_skills_ponytail_review_skill_ponytail_review",
+        "_agents_skills_ponytail_audit_skill_audit_categories",
+        "_agents_skills_ponytail_review_skill_review_categories"
+      ],
+      "relation": "implement",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\CIVORA\\.agents\\skills\\ponytail-audit\\SKILL.md": 103,
+    "C:\\CIVORA\\.agents\\skills\\ponytail-debt\\SKILL.md": 44,
+    "C:\\CIVORA\\.agents\\skills\\ponytail-gain\\SKILL.md": 52,
+    "C:\\CIVORA\\.agents\\skills\\ponytail-help\\SKILL.md": 76,
+    "C:\\CIVORA\\.agents\\skills\\ponytail-review\\SKILL.md": 101,
+    "C:\\CIVORA\\.agents\\skills\\ponytail\\SKILL.md": 52,
+    "C:\\CIVORA\\AGENTS.md": 32
+  }
+}

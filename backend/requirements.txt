@@ -1,0 +1,11 @@
+# CIVORA backend dependencies
+# Install into the project virtual environment:
+#   cd backend
+#   python -m venv .venv
+#   .venv\Scripts\activate   (Windows) | source .venv/bin/activate (macOS/Linux)
+#   pip install -r requirements.txt
+
+Django==5.2.4
+djangorestframework==3.16.1
+django-cors-headers==4.9.0
+python-dotenv==1.2.3

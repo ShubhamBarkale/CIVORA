@@ -1,0 +1,15 @@
+# Normalise line endings to LF in the repository on all platforms.
+# Windows checkouts will still use CRLF locally (core.autocrlf=true default).
+* text=auto eol=lf
+
+# Binary files — no line-ending conversion
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.otf binary
+*.svg text eol=lf

@@ -1,0 +1,51 @@
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+backend/.venv/
+.venv/
+venv/
+env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+backend/staticfiles/
+backend/media/
+
+# Secrets — never commit real .env files
+.env
+backend/.env
+frontend/.env
+
+# ── Node / Frontend ──────────────────────────────────────────
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# ── Build / Packaging ────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+*.wheel
+
+# ── OS / Editor ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Graphify (keep generated output, ignore cache internals) ──
+# graphify-out/ is committed so queries work without rebuild
+# (remove this comment and uncomment next line to gitignore it)
+# graphify-out/

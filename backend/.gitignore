@@ -1,0 +1,8 @@
+# Backend-specific gitignore (supplements root .gitignore)
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+staticfiles/
+media/

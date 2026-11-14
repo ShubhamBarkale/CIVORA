@@ -1,0 +1,7 @@
+C:\CIVORA\.agents\skills\ponytail-audit\SKILL.md
+C:\CIVORA\.agents\skills\ponytail-debt\SKILL.md
+C:\CIVORA\.agents\skills\ponytail-gain\SKILL.md
+C:\CIVORA\.agents\skills\ponytail-help\SKILL.md
+C:\CIVORA\.agents\skills\ponytail-review\SKILL.md
+C:\CIVORA\.agents\skills\ponytail\SKILL.md
+C:\CIVORA\AGENTS.md

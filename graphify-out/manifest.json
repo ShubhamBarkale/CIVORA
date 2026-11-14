@@ -1,0 +1,50 @@
+{
+  ".agents/skills/plugin.json": {
+    "mtime": 1794586092.988995,
+    "seen": 1794588771.770948,
+    "ast_hash": "057289c9c5d35deaddd411157def3a47",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail-audit/SKILL.md": {
+    "mtime": 1794586092.9913046,
+    "seen": 1794588771.7709587,
+    "ast_hash": "3c74cf12a43402931cf527ba67ea352f",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail-debt/SKILL.md": {
+    "mtime": 1794586092.9923096,
+    "seen": 1794588771.7709641,
+    "ast_hash": "264761c906ba1bda3d66c6f8580c5afd",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail-gain/SKILL.md": {
+    "mtime": 1794586092.9953089,
+    "seen": 1794588771.7709665,
+    "ast_hash": "9898c646647eb82bd0470c4031dc4044",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail-help/SKILL.md": {
+    "mtime": 1794586092.9975057,
+    "seen": 1794588771.770969,
+    "ast_hash": "1a41061b18edaf621502403232766cbc",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail-review/SKILL.md": {
+    "mtime": 1794586092.998879,
+    "seen": 1794588771.7709708,
+    "ast_hash": "599ba68a9bd0134e902b4158a4efd271",
+    "semantic_hash": ""
+  },
+  ".agents/skills/ponytail/SKILL.md": {
+    "mtime": 1794586093.0001552,
+    "seen": 1794588771.770973,
+    "ast_hash": "1dfb5c89a3089b4ee76f314258b7a2b3",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1794586092.0006025,
+    "seen": 1794588771.7709746,
+    "ast_hash": "0b967cd4dae2b9ba9b5395b7881bddb5",
+    "semantic_hash": ""
+  }
+}

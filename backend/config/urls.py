@@ -1,0 +1,14 @@
+"""
+CIVORA root URL configuration.
+
+API routes live under /api/.
+Each app in apps/ registers its own urls.py and is included here.
+"""
+
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("core.urls")),
+]

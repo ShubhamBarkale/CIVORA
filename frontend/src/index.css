@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/*
+  CIVORA design tokens — centralised here so every component
+  uses the same values. Reference as: var(--color-primary), etc.
+  Tailwind utilities are available alongside these.
+*/
+
+:root {
+  /* Brand palette */
+  --color-primary:        #0f2d5e;   /* deep navy   — primary actions, headers  */
+  --color-primary-light:  #1a4a8a;   /* lighter navy — hover states             */
+  --color-secondary:      #0d9488;   /* teal        — accents, links            */
+  --color-secondary-light:#14b8a6;   /* lighter teal — hover states             */
+
+  /* Neutrals */
+  --color-bg:             #f4f6f9;   /* very light grey — page background       */
+  --color-surface:        #ffffff;   /* white — cards, panels                   */
+  --color-border:         #e2e8f0;   /* subtle border                           */
+  --color-text:           #1e293b;   /* primary text — slate-800                */
+  --color-text-muted:     #64748b;   /* secondary text — slate-500              */
+
+  /* Status */
+  --color-success:        #16a34a;   /* green  */
+  --color-warning:        #d97706;   /* amber  */
+  --color-error:          #dc2626;   /* red    */
+
+  /* Spacing & shape */
+  --radius-sm:   0.375rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Base reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Reusable utility classes built on the design tokens */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-light);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}

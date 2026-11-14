@@ -1,0 +1,124 @@
+{
+  "communities": {
+    "0": [
+      "agents_skills_ponytail_help_skill",
+      "agents_skills_ponytail_help_skill_band_claude_code",
+      "agents_skills_ponytail_help_skill_configure_default_mode",
+      "agents_skills_ponytail_help_skill_deactivate",
+      "agents_skills_ponytail_help_skill_levels",
+      "agents_skills_ponytail_help_skill_more",
+      "agents_skills_ponytail_help_skill_ponytail_help",
+      "agents_skills_ponytail_help_skill_skills",
+      "agents_skills_ponytail_help_skill_update"
+    ],
+    "1": [
+      "agents_skills_ponytail_audit_skill",
+      "agents_skills_ponytail_audit_skill_1_map_first",
+      "agents_skills_ponytail_audit_skill_2_look_for",
+      "agents_skills_ponytail_audit_skill_3_check_before_you_report",
+      "agents_skills_ponytail_audit_skill_4_output"
+    ],
+    "2": [
+      "agents_skills_ponytail_gain_skill",
+      "agents_skills_ponytail_gain_skill_boundaries",
+      "agents_skills_ponytail_gain_skill_honesty_boundary",
+      "agents_skills_ponytail_gain_skill_ponytail_gain",
+      "agents_skills_ponytail_gain_skill_scoreboard"
+    ],
+    "3": [
+      "agents_skills_ponytail_review_skill",
+      "agents_skills_ponytail_review_skill_1_understand_first",
+      "agents_skills_ponytail_review_skill_2_look_for",
+      "agents_skills_ponytail_review_skill_3_check_before_you_report",
+      "agents_skills_ponytail_review_skill_4_output"
+    ],
+    "4": [
+      "agents_skills_ponytail_skill",
+      "agents_skills_ponytail_skill_before_you_write",
+      "agents_skills_ponytail_skill_levels",
+      "agents_skills_ponytail_skill_ponytail",
+      "agents_skills_ponytail_skill_the_smallest_complete_change"
+    ],
+    "5": [
+      "agents",
+      "agents_before_you_write",
+      "agents_ponytail_lazy_senior_dev_mode",
+      "agents_the_smallest_complete_change"
+    ],
+    "6": [
+      "agents_skills_ponytail_debt_skill",
+      "agents_skills_ponytail_debt_skill_boundaries",
+      "agents_skills_ponytail_debt_skill_output",
+      "agents_skills_ponytail_debt_skill_scan"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2222222222222222,
+    "1": 0.4,
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.4,
+    "5": 0.5,
+    "6": 0.5
+  },
+  "gods": [
+    {
+      "id": "agents_skills_ponytail_help_skill_ponytail_help",
+      "label": "Ponytail Help",
+      "degree": 8
+    },
+    {
+      "id": "agents_skills_ponytail_gain_skill_ponytail_gain",
+      "label": "Ponytail Gain",
+      "degree": 4
+    },
+    {
+      "id": "agents_skills_ponytail_skill_ponytail",
+      "label": "Ponytail",
+      "degree": 4
+    },
+    {
+      "id": "agents_ponytail_lazy_senior_dev_mode",
+      "label": "Ponytail, lazy senior dev mode",
+      "degree": 3
+    },
+    {
+      "id": "agents_skills_ponytail_audit_skill_1_map_first",
+      "label": "1. Map first",
+      "degree": 1
+    },
+    {
+      "id": "agents_skills_ponytail_audit_skill_2_look_for",
+      "label": "2. Look for",
+      "degree": 1
+    },
+    {
+      "id": "agents_skills_ponytail_audit_skill_3_check_before_you_report",
+      "label": "3. Check before you report",
+      "degree": 1
+    },
+    {
+      "id": "agents_skills_ponytail_audit_skill_4_output",
+      "label": "4. Output",
+      "degree": 1
+    },
+    {
+      "id": "agents_skills_ponytail_debt_skill_scan",
+      "label": "Scan",
+      "degree": 1
+    },
+    {
+      "id": "agents_skills_ponytail_debt_skill_output",
+      "label": "Output",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}
