@@ -7,6 +7,7 @@ the other DB_* variables) in .env to switch to PostgreSQL without touching this 
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -38,9 +39,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     # Project apps
     "core",
+    "apps.authentication",
 ]
 
 MIDDLEWARE = [
@@ -121,6 +124,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ── Django REST Framework ─────────────────────────────────────────────────────
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
@@ -133,3 +142,24 @@ REST_FRAMEWORK = {
 _cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 CORS_ALLOWED_ORIGINS = [o.strip() for o in _cors_origins.split(",") if o.strip()]
 # shortcut: no origin format validation, validate manually when adding staging/production origins
+
+# ── Simple JWT ────────────────────────────────────────────────────────────────
+_access_minutes = int(os.getenv("JWT_ACCESS_TOKEN_LIFETIME_MINUTES", "15"))
+_refresh_days   = int(os.getenv("JWT_REFRESH_TOKEN_LIFETIME_DAYS", "7"))
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME":  timedelta(minutes=_access_minutes),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=_refresh_days),
+    # Rotation: each token refresh issues a new refresh token and blacklists the old one.
+    "ROTATE_REFRESH_TOKENS":  True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    # Algorithm and key
+    "ALGORITHM": "HS256",
+    "SIGNING_KEY": SECRET_KEY,
+    # Token type claim — kept for forward compatibility
+    "TOKEN_TYPE_CLAIM": "token_type",
+    # Leeway: 0 — strict expiry
+    "LEEWAY": 0,
+    # Header format expected from clients: Authorization: Bearer <token>
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
