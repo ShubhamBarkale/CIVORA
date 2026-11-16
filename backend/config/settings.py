@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Project apps
     "core",
     "apps.authentication",
+    "apps.bins",
 ]
 
 MIDDLEWARE = [
@@ -136,6 +137,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
+    # Pagination — only activates for class-based list views (ModelViewSet etc.).
+    # @api_view decorated functions (health_check, login, logout, me) are unaffected.
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
 }
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
@@ -163,3 +168,13 @@ SIMPLE_JWT = {
     # Header format expected from clients: Authorization: Bearer <token>
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+# ── Smart Bin thresholds ──────────────────────────────────────────────────────
+# Fill percentage at which a bin is considered "high". Must be < CRITICAL.
+BIN_THRESHOLD_HIGH     = int(os.getenv("BIN_THRESHOLD_HIGH",     "70"))
+# Fill percentage at which a bin is considered "critical". Must be > HIGH.
+BIN_THRESHOLD_CRITICAL = int(os.getenv("BIN_THRESHOLD_CRITICAL", "90"))
+# Hours since the last reading after which a bin is considered "offline".
+BIN_OFFLINE_HOURS      = int(os.getenv("BIN_OFFLINE_HOURS",      "24"))
+# BinsConfig.ready() validates these at startup and raises ImproperlyConfigured
+# if any value is out of range or the ordering is inconsistent.

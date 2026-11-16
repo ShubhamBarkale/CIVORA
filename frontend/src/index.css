@@ -78,3 +78,10 @@ body {
   border-radius: var(--radius-lg);
   padding: 1.5rem;
 }
+
+/* ── Leaflet map ─────────────────────────────────────────────────────────── */
+/* Leaflet requires an explicit height on its container element. */
+.leaflet-container { height: 500px; }
+
+/* Tailwind's img reset (display: block) breaks Leaflet tile image rendering. */
+.leaflet-container img { display: inline; }

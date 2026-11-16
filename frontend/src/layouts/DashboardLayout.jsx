@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom'
-import { Building2, LogOut } from 'lucide-react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { Building2, LogOut, Map, Trash2 } from 'lucide-react'
 import useAuth from '../hooks/useAuth'
 
 /**
@@ -51,9 +51,33 @@ export default function DashboardLayout() {
           </span>
         </div>
 
-        {/* Future nav items go here */}
-        <nav className="hidden md:flex items-center gap-6 text-sm" aria-label="Main navigation">
-          {/* Placeholder — module links added in Part 3+ */}
+        {/* Navigation — module links */}
+        <nav className="hidden md:flex items-center gap-1 text-sm" aria-label="Main navigation">
+          <NavLink
+            to="/dashboard/bins"
+            end={false}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md hover:bg-white/10 transition-colors"
+            style={({ isActive }) => ({
+              color:           '#ffffff',
+              textDecoration:  'none',
+              backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : undefined,
+            })}
+          >
+            <Trash2 size={14} />
+            Smart Bins
+          </NavLink>
+          <NavLink
+            to="/dashboard/bins/map"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md hover:bg-white/10 transition-colors"
+            style={({ isActive }) => ({
+              color:           '#ffffff',
+              textDecoration:  'none',
+              backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : undefined,
+            })}
+          >
+            <Map size={14} />
+            Map
+          </NavLink>
         </nav>
 
         {/* User info + sign out */}

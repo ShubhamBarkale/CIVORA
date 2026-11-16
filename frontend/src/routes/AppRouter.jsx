@@ -7,6 +7,10 @@ import DashboardPage    from '../pages/DashboardPage'
 import LoginPage        from '../pages/LoginPage'
 import StatusPage       from '../pages/StatusPage'
 import RootRedirect     from './RootRedirect'
+import BinsListPage     from '../pages/bins/BinsListPage'
+import BinFormPage      from '../pages/bins/BinFormPage'
+import BinDetailPage    from '../pages/bins/BinDetailPage'
+import BinsMapPage      from '../pages/bins/BinsMapPage'
 
 /**
  * AppRouter — single source of truth for all routes.
@@ -36,6 +40,12 @@ export default function AppRouter() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<DashboardPage />} />
+              {/* Smart Bin Management — Stage 3.2 */}
+              <Route path="bins"             element={<BinsListPage />} />
+              <Route path="bins/new"         element={<BinFormPage />} />
+              <Route path="bins/map"         element={<BinsMapPage />} />
+              <Route path="bins/:binId"      element={<BinDetailPage />} />
+              <Route path="bins/:binId/edit" element={<BinFormPage />} />
             </Route>
           </Route>
 
