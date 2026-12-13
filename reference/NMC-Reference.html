@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nashik Municipal Corporation (NMC) — Smart Municipal Waste Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            civic: {
+              canvas: '#F4F6F9',
+              navy: '#0F2942',
+              navyHover: '#163859',
+              royal: '#1D4ED8',
+              border: '#DCE2EA',
+              text: '#0F172A',
+              muted: '#475569',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Civic Government Design System Overrides: Restrained, authoritative, crisp */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Crisp scrollbar for dense tables and sidebar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Strictly 6px max border radius for official civic discipline */
+    .civic-card {
+      background: #FFFFFF;
+      border: 1px solid #DCE2EA;
+      border-radius: 6px;
+    }
+    .civic-btn {
+      border-radius: 4px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .civic-input {
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      background-color: #FFFFFF;
+      font-size: 0.8125rem;
+      transition: border-color 0.15s ease;
+    }
+    .civic-input:focus {
+      outline: none;
+      border-color: #1D4ED8;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+    /* Map pin subtle focus ring */
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      transform-origin: center;
+    }
+    .map-pin:hover {
+      transform: scale(1.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Toast / Status Banner Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <!-- ==================== LEFT FIXED SIDEBAR (250px) ==================== -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[250px] shrink-0 bg-[#0F2942] text-slate-200 flex flex-col border-r border-[#1E3A5F] transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- NMC Official Crest & Identity -->
+    <div class="h-[60px] px-4 flex items-center justify-between border-b border-[#1E3A5F] shrink-0">
+      <div class="flex items-center gap-2.5">
+        <!-- Custom Geometric SVG Crest of Nashik Municipal Corporation -->
+        <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nashik Municipal Corporation Emblem">
+          <rect x="2" y="2" width="36" height="36" rx="5" fill="#163859" stroke="#60A5FA" stroke-width="1.5"/>
+          <path d="M20 7L30 13V21C30 27.2 25.7 32.1 20 33.5C14.3 32.1 10 27.2 10 21V13L20 7Z" fill="#0F2942" stroke="#FBBF24" stroke-width="1.5"/>
+          <!-- River Godavari Wave & Civic Arch -->
+          <path d="M14 23C16.2 21.5 18.2 24.5 20 23C21.8 21.5 23.8 24.5 26 23" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M14 26.5C16.2 25 18.2 28 20 26.5C21.8 25 23.8 28 26 26.5" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="20" cy="15.5" r="2.5" fill="#FBBF24"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-[13px] font-bold tracking-wide text-white uppercase">NMC • SWM Portal</div>
+          <div class="text-[10px] text-slate-300 font-medium">नाशिक महानगरपालिका</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-300 hover:text-white p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 overflow-y-auto py-3 px-2.5 space-y-4 text-[13px]">
+      <!-- Group 1: Command & Monitoring -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Operations Command</div>
+        <ul class="space-y-0.5" id="nav-list-1">
+          <li>
+            <button data-view="overview" onclick="switchView('overview')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Dashboard Overview</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="live-monitoring" onclick="switchView('live-monitoring')" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="activity" class="w-[18px] h-[18px] shrink-0"></i>
+                <span>Live Bin Monitoring</span>
+              </span>
+              <span id="nav-critical-badge" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white tabular-nums">58</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="live-map" onclick="switchView('live-map')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="map-pin" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Live Map</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="collection-monitoring" onclick="switchView('collection-monitoring')" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="truck" class="w-[18px] h-[18px] shrink-0"></i>
+                <span>Collection Monitoring</span>
+              </span>
+              <span id="nav-active-tasks-badge" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-600/80 text-white tabular-nums">6</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Group 2: Assets & Workforce -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Infrastructure & Dispatch</div>
+        <ul class="space-y-0.5" id="nav-list-2">
+          <li>
+            <button data-view="bin-management" onclick="switchView('bin-management')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="trash-2" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Bin Management</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="employee-management" onclick="switchView('employee-management')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Employee Management</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="task-assignment" onclick="switchView('task-assignment')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="clipboard-check" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Task Assignment</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Group 3: Governance & Intelligence -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Governance & Reports</div>
+        <ul class="space-y-0.5" id="nav-list-3">
+          <li>
+            <button data-view="alerts" onclick="switchView('alerts')" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="bell-ring" class="w-[18px] h-[18px] shrink-0"></i>
+                <span>Alerts & Notifications</span>
+              </span>
+              <span id="nav-alerts-badge" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-600 text-white tabular-nums">7</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="analytics" onclick="switchView('analytics')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="bar-chart-3" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Analytics & Reports</span>
+            </button>
+          </li>
+          <li>
+            <button data-view="settings" onclick="switchView('settings')" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] font-medium text-left transition-colors">
+              <i data-lucide="settings" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Settings</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- System Telemetry Status Footer -->
+    <div class="p-3 border-t border-[#1E3A5F] bg-[#0B2034] text-[11px] text-slate-300">
+      <div class="flex items-center justify-between mb-1">
+        <span class="flex items-center gap-1.5 font-medium text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          IoT LoRaWAN Gateway
+        </span>
+        <span class="font-mono text-[10px] text-slate-400">98.7% UP</span>
+      </div>
+      <div class="text-[10px] text-slate-400">Swachh Bharat Mission • NMC Zone 1–6</div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE COLUMN ==================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP NAVIGATION BAR (60px Height) -->
+    <header class="h-[60px] bg-white border-b border-[#DCE2EA] px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20 shrink-0">
+      <!-- Left: Mobile Toggle + Organization Badge + Active Page Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] font-medium text-slate-500 truncate">
+            <span class="text-[#0F2942] font-semibold">Nashik Municipal Corporation</span>
+            <span>•</span>
+            <span class="hidden sm:inline">Solid Waste Management Dept.</span>
+            <span class="hidden md:inline">/</span>
+            <span id="top-breadcrumb" class="hidden md:inline text-slate-700 font-medium">Dashboard Overview</span>
+          </div>
+          <h1 id="top-page-title" class="text-[16px] font-bold text-[#0F172A] leading-tight truncate">
+            Citywide Waste Command Overview
+          </h1>
+        </div>
+      </div>
+
+      <!-- Right: Live IST Clock + Critical Pill + Notification Bell + Admin Profile -->
+      <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <!-- Live IST Digital Clock -->
+        <div class="hidden xl:flex items-center gap-2 px-2.5 py-1 bg-[#F4F6F9] border border-[#DCE2EA] rounded-[4px] text-[12px]">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#0F2942]"></i>
+          <span id="live-ist-clock" class="font-mono font-medium text-slate-800 tabular-nums">Mon, 16 Nov 2026 • 14:40:00 IST</span>
+        </div>
+
+        <!-- Quick Critical Alert Counter Pill -->
+        <button onclick="switchView('alerts')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#FEF2F2] border border-red-200 text-[#B91C1C] hover:bg-red-100/70 transition-colors text-[12px] font-semibold" title="View Critical Bin & SLA Alerts">
+          <span class="w-2 h-2 rounded-full bg-[#B91C1C]"></span>
+          <span id="header-critical-count" class="font-mono tabular-nums">58</span>
+          <span class="hidden sm:inline">Critical Bins</span>
+        </button>
+
+        <!-- Notification Dropdown Trigger -->
+        <div class="relative">
+          <button id="notif-btn" onclick="toggleDropdown('notif-dropdown')" class="relative p-2 text-slate-600 hover:bg-slate-100 rounded-[4px] border border-transparent hover:border-slate-200" aria-label="Notifications">
+            <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+            <span id="bell-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#B91C1C]"></span>
+          </button>
+          <!-- Notification Dropdown Panel -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white border border-[#DCE2EA] rounded-[6px] shadow-md z-50">
+            <div class="px-3.5 py-2.5 border-b border-[#DCE2EA] flex items-center justify-between bg-[#F8FAFC]">
+              <span class="text-[12px] font-bold text-slate-800">Operational Alerts</span>
+              <button onclick="switchView('alerts'); toggleDropdown('notif-dropdown', false)" class="text-[11px] font-semibold text-[#1D4ED8] hover:underline">View All</button>
+            </div>
+            <div id="header-notif-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto text-[12px]"></div>
+          </div>
+        </div>
+
+        <!-- Administrator Profile Dropdown -->
+        <div class="relative">
+          <button onclick="toggleDropdown('profile-dropdown')" class="flex items-center gap-2.5 pl-2 pr-1.5 py-1 rounded-[4px] hover:bg-slate-100 border border-transparent hover:border-slate-200 text-left">
+            <div class="w-8 h-8 rounded-[4px] bg-[#0F2942] text-white font-semibold text-[12px] flex items-center justify-center shrink-0">
+              RD
+            </div>
+            <div class="hidden md:block leading-tight">
+              <div class="text-[12px] font-semibold text-slate-900">Rajesh Deshmukh, IAS</div>
+              <div class="text-[10px] text-slate-500">Dy. Commissioner (SWM)</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 hidden md:block"></i>
+          </button>
+          <div id="profile-dropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white border border-[#DCE2EA] rounded-[6px] shadow-md z-50 text-[12px]">
+            <div class="px-3.5 py-2.5 border-b border-[#DCE2EA] bg-[#F8FAFC]">
+              <div class="font-bold text-slate-900">Rajesh Deshmukh, IAS</div>
+              <div class="text-[11px] text-slate-500">ID: NMC-ADM-001 • Rajiv Gandhi Bhavan HQ</div>
+            </div>
+            <div class="p-1.5 space-y-0.5">
+              <button onclick="switchView('settings'); toggleDropdown('profile-dropdown', false)" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 rounded-[4px]">
+                <i data-lucide="sliders" class="w-3.5 h-3.5"></i> System Threshold Settings
+              </button>
+              <button onclick="exportCSVReport(); toggleDropdown('profile-dropdown', false)" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 rounded-[4px]">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Daily Shift Report
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button onclick="showToast('Session locked for security audit. Administrative credentials verified.', 'info'); toggleDropdown('profile-dropdown', false)" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-[#B91C1C] hover:bg-red-50 rounded-[4px] font-medium">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Lock Command Console
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== DYNAMIC VIEWPORT CONTENT ==================== -->
+    <main class="flex-1 p-4 lg:p-5 max-w-[1600px] w-full mx-auto">
+
+      <!-- ============================================================== -->
+      <!-- VIEW 1: DASHBOARD OVERVIEW (Default High-Density Command View) -->
+      <!-- ============================================================== -->
+      <section id="view-overview" class="view-section space-y-4">
+        <!-- Row 1: 8 Core Operational KPI Cards (4x2 Compact Grid) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="overview-kpi-grid">
+          <!-- Populated dynamically via JS to stay synced with live actions -->
+        </div>
+
+        <!-- Row 2: Split Operational Workspace (60% Left / 40% Right) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <!-- Left 60% (7 cols): Critical & High-Fill Bins Priority Queue -->
+          <div class="xl:col-span-7 civic-card flex flex-col">
+            <div class="px-4 py-2.5 border-b border-[#DCE2EA] flex flex-wrap items-center justify-between gap-2 bg-[#FAFBFD]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#B91C1C]"></span>
+                <h2 class="text-[13px] font-bold text-slate-900">Critical & High-Fill Bins Priority Queue</h2>
+                <span class="text-[11px] font-mono px-1.5 py-0.5 bg-red-50 text-[#B91C1C] border border-red-200 rounded font-semibold">≥ 80% Threshold</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="switchView('live-monitoring')" class="text-[12px] font-semibold text-[#1D4ED8] hover:underline flex items-center gap-1">
+                  All 480 Bins <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse text-[12px]">
+                <thead>
+                  <tr class="border-b border-[#DCE2EA] bg-slate-50/70 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-2 px-3">Bin ID</th>
+                    <th class="py-2 px-3">Division & Landmark</th>
+                    <th class="py-2 px-3 w-40">Fill Level</th>
+                    <th class="py-2 px-3">Last Ping</th>
+                    <th class="py-2 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-critical-tbody" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right 40% (5 cols): Nashik City Mini Tactical Map + Live Collection Workflow Snapshot -->
+          <div class="xl:col-span-5 flex flex-col gap-4">
+            <!-- Mini Tactical Map -->
+            <div class="civic-card p-3">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="map" class="w-4 h-4 text-[#0F2942]"></i>
+                  <h2 class="text-[13px] font-bold text-slate-900">Nashik City Tactical Zone Map</h2>
+                </div>
+                <button onclick="switchView('live-map')" class="text-[11px] font-semibold text-[#1D4ED8] hover:underline flex items-center gap-1">
+                  Expand Full Map <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+              <div id="overview-mini-map-container" class="border border-[#DCE2EA] rounded-[4px] bg-[#EEF2F6] overflow-hidden relative h-[185px]">
+                <!-- Mini SVG Map rendered via JS -->
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-600">
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#15803D]"></span> Normal</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#B45309]"></span> 50–79%</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#B91C1C]"></span> Critical ≥80%</span>
+                </div>
+                <span class="font-mono text-[10px] text-slate-500">6 Divisions Active</span>
+              </div>
+            </div>
+
+            <!-- Live Collection Workflow Snapshot -->
+            <div class="civic-card p-3 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="truck" class="w-4 h-4 text-[#0F2942]"></i>
+                  <h2 class="text-[13px] font-bold text-slate-900">Active Collection Workflow</h2>
+                </div>
+                <button onclick="switchView('collection-monitoring')" class="text-[11px] font-semibold text-[#1D4ED8] hover:underline">
+                  Track All Fleet
+                </button>
+              </div>
+              <div id="overview-workflow-snapshot" class="space-y-2">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Split Intelligence Bar (50% Left / 50% Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Left: Priority System Alerts -->
+          <div class="civic-card">
+            <div class="px-4 py-2.5 border-b border-[#DCE2EA] flex items-center justify-between bg-[#FAFBFD]">
+              <div class="flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-[#B91C1C]"></i>
+                <h2 class="text-[13px] font-bold text-slate-900">Priority System Alerts & SLA Warnings</h2>
+              </div>
+              <button onclick="switchView('alerts')" class="text-[11px] font-semibold text-[#1D4ED8] hover:underline">Incident Log</button>
+            </div>
+            <div id="overview-alerts-list" class="divide-y divide-slate-100">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Right: Today's Collection Progress & Division Summary -->
+          <div class="civic-card">
+            <div class="px-4 py-2.5 border-b border-[#DCE2EA] flex items-center justify-between bg-[#FAFBFD]">
+              <div class="flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-[#0F2942]"></i>
+                <h2 class="text-[13px] font-bold text-slate-900">Division-Wise Collection Progress (Shift A & B)</h2>
+              </div>
+              <span class="font-mono text-[11px] font-semibold text-slate-600">Target: 240 Trips</span>
+            </div>
+            <div id="overview-division-progress" class="p-3.5 space-y-2.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 2: LIVE BIN MONITORING                                    -->
+      <!-- ============================================================== -->
+      <section id="view-live-monitoring" class="view-section hidden space-y-4">
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="civic-card p-3">
+            <div class="text-[11px] font-medium text-slate-500">Registered Smart Bins</div>
+            <div class="text-[20px] font-bold font-mono text-slate-900 tabular-nums mt-0.5">480</div>
+          </div>
+          <div class="civic-card p-3 border-l-4 border-l-[#15803D]">
+            <div class="text-[11px] font-medium text-slate-500">Empty / Normal (0–49%)</div>
+            <div id="mon-stat-normal" class="text-[20px] font-bold font-mono text-[#15803D] tabular-nums mt-0.5">264</div>
+          </div>
+          <div class="civic-card p-3 border-l-4 border-l-[#B45309]">
+            <div class="text-[11px] font-medium text-slate-500">Partially Filled (50–79%)</div>
+            <div id="mon-stat-moderate" class="text-[20px] font-bold font-mono text-[#B45309] tabular-nums mt-0.5">158</div>
+          </div>
+          <div class="civic-card p-3 border-l-4 border-l-[#B91C1C]">
+            <div class="text-[11px] font-medium text-slate-500">Full / Critical (≥80%)</div>
+            <div id="mon-stat-critical" class="text-[20px] font-bold font-mono text-[#B91C1C] tabular-nums mt-0.5">58</div>
+          </div>
+          <div class="civic-card p-3 border-l-4 border-l-slate-500 col-span-2 sm:col-span-1">
+            <div class="text-[11px] font-medium text-slate-500">Offline / Sensor Issue</div>
+            <div id="mon-stat-offline" class="text-[20px] font-bold font-mono text-slate-600 tabular-nums mt-0.5">4</div>
+          </div>
+        </div>
+
+        <!-- Filter & Telemetry Control Bar -->
+        <div class="civic-card p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2"></i>
+              <input id="mon-search" oninput="renderLiveMonitoring()" type="text" placeholder="Search Bin ID, Ward, Landmark..." class="civic-input pl-8 pr-3 py-1.5 w-full" />
+            </div>
+            <select id="mon-division-filter" onchange="renderLiveMonitoring()" class="civic-input px-2.5 py-1.5">
+              <option value="ALL">All 6 NMC Divisions</option>
+              <option value="Panchavati">Panchavati Division</option>
+              <option value="Nashik East">Nashik East Division</option>
+              <option value="Nashik West">Nashik West Division</option>
+              <option value="Satpur">Satpur Division</option>
+              <option value="CIDCO">CIDCO Division</option>
+              <option value="Nashik Road">Nashik Road Division</option>
+            </select>
+            <select id="mon-status-filter" onchange="renderLiveMonitoring()" class="civic-input px-2.5 py-1.5">
+              <option value="ALL">All Fill Statuses</option>
+              <option value="CRITICAL">Critical / Full (≥80%)</option>
+              <option value="MODERATE">Partially Filled (50–79%)</option>
+              <option value="NORMAL">Normal / Empty (0–49%)</option>
+              <option value="OFFLINE">Offline / Connectivity Issue</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="simulateTelemetryRefresh()" class="civic-btn px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Poll IoT Sensors
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Table -->
+        <div class="civic-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[12px]">
+              <thead>
+                <tr class="border-b border-[#DCE2EA] bg-[#F8FAFC] text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                  <th class="py-2.5 px-3.5">Bin ID</th>
+                  <th class="py-2.5 px-3.5">Division & Ward</th>
+                  <th class="py-2.5 px-3.5">Location Landmark</th>
+                  <th class="py-2.5 px-3.5 w-44">Fill Percentage</th>
+                  <th class="py-2.5 px-3.5">Condition Status</th>
+                  <th class="py-2.5 px-3.5">IoT Signal / Battery</th>
+                  <th class="py-2.5 px-3.5">Last Updated</th>
+                  <th class="py-2.5 px-3.5 text-right">Dispatch</th>
+                </tr>
+              </thead>
+              <tbody id="live-monitoring-tbody" class="divide-y divide-slate-100">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 3: LIVE MAP (Interactive Nashik City GIS Command Map)     -->
+      <!-- ============================================================== -->
+      <section id="view-live-map" class="view-section hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Map Viewport (8 Cols) -->
+          <div class="lg:col-span-8 civic-card flex flex-col">
+            <div class="px-4 py-2.5 border-b border-[#DCE2EA] flex flex-wrap items-center justify-between gap-2 bg-[#FAFBFD]">
+              <div class="flex items-center gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-[#0F2942]"></i>
+                <h2 class="text-[13px] font-bold text-slate-900">Nashik Municipal Corporation — GIS Smart Bin & Fleet Map</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="map-zone-filter" onchange="renderFullMap()" class="civic-input px-2 py-1 text-[12px]">
+                  <option value="ALL">All Zones (Nashik City)</option>
+                  <option value="Panchavati">Panchavati</option>
+                  <option value="Nashik West">Nashik West (College Rd / Gangapur)</option>
+                  <option value="Nashik East">Nashik East (Dwarka / Shalimar)</option>
+                  <option value="Satpur">Satpur MIDC</option>
+                  <option value="CIDCO">CIDCO (Trimurti / Uttam Nagar)</option>
+                  <option value="Nashik Road">Nashik Road (Station / Jail Rd)</option>
+                </select>
+                <label class="flex items-center gap-1.5 text-[12px] text-slate-700 bg-white border border-slate-300 px-2 py-1 rounded-[4px] cursor-pointer">
+                  <input id="map-show-fleet" type="checkbox" checked onchange="renderFullMap()" class="accent-[#1D4ED8]" />
+                  <span>Show Vehicles</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Map Canvas -->
+            <div id="full-map-wrapper" class="relative bg-[#E9EEF4] h-[520px] w-full overflow-hidden">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Map Legend Footer -->
+            <div class="px-4 py-2 border-t border-[#DCE2EA] bg-white flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#15803D] inline-block"></span> Normal (0–49%)</span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#B45309] inline-block"></span> Moderate (50–79%)</span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#B91C1C] inline-block"></span> Critical / Overflow (≥80%)</span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Sensor Offline</span>
+                <span class="flex items-center gap-1.5 font-medium text-[#0F2942]"><span class="px-1 bg-[#0F2942] text-white rounded text-[9px] font-mono">GV</span> Garbage Compactor Vehicle</span>
+              </div>
+              <span class="font-mono text-[10px] text-slate-500">19.9975° N, 73.7898° E • Nashik, MH</span>
+            </div>
+          </div>
+
+          <!-- Right Inspector Drawer (4 Cols) -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <div id="map-inspector-card" class="civic-card p-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Telemetry Node Inspector</div>
+              <h3 class="text-[14px] font-bold text-slate-900">Select a Smart Bin or Vehicle on Map</h3>
+              <p class="text-[12px] text-slate-600 mt-1">Click any geographical pin on the Nashik city schematic to inspect fill sensors, GPS coordinates, ward supervisor, and dispatch an immediate collection vehicle.</p>
+            </div>
+
+            <!-- Active Fleet Summary on Map -->
+            <div class="civic-card flex-1 flex flex-col">
+              <div class="px-3.5 py-2.5 border-b border-[#DCE2EA] bg-[#FAFBFD] flex items-center justify-between">
+                <span class="text-[12px] font-bold text-slate-900">Active GPS Fleet in Field</span>
+                <span class="font-mono text-[11px] text-[#1D4ED8] font-semibold">6 Vehicles Online</span>
+              </div>
+              <div id="map-fleet-list" class="divide-y divide-slate-100 overflow-y-auto max-h-[300px] text-[12px]">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 4: BIN MANAGEMENT (Master Asset Registry)                 -->
+      <!-- ============================================================== -->
+      <section id="view-bin-management" class="view-section hidden space-y-4">
+        <div class="civic-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[14px] font-bold text-slate-900">NMC Smart Dustbin Asset Registry (6 Administrative Divisions)</h2>
+            <p class="text-[12px] text-slate-500">1100L & 240L Ultrasonic LoRaWAN-enabled underground & twin-litter smart bins across Wards 1–31.</p>
+          </div>
+          <button onclick="openAddBinModal()" class="civic-btn px-3.5 py-2 bg-[#0F2942] hover:bg-[#163859] text-white text-[12px] font-semibold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Register New Smart Bin
+          </button>
+        </div>
+
+        <!-- Division Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" id="bin-mgmt-divisions">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Master Registry Table -->
+        <div class="civic-card overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-[#DCE2EA] bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[12px] font-bold text-slate-800">Master Hardware & Calibration Inventory</span>
+            <input id="bin-mgmt-search" oninput="renderBinManagement()" type="text" placeholder="Filter by ID, Zone, or Serial..." class="civic-input px-2.5 py-1 w-60" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[12px]">
+              <thead>
+                <tr class="border-b border-[#DCE2EA] bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase">
+                  <th class="py-2.5 px-3.5">Bin ID</th>
+                  <th class="py-2.5 px-3.5">Division / Ward</th>
+                  <th class="py-2.5 px-3.5">Installation Spot</th>
+                  <th class="py-2.5 px-3.5">Capacity / Type</th>
+                  <th class="py-2.5 px-3.5">GPS Coordinates</th>
+                  <th class="py-2.5 px-3.5">Current Fill</th>
+                  <th class="py-2.5 px-3.5">Hardware Health</th>
+                </tr>
+              </thead>
+              <tbody id="bin-mgmt-tbody" class="divide-y divide-slate-100">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 5: EMPLOYEE MANAGEMENT                                    -->
+      <!-- ============================================================== -->
+      <section id="view-employee-management" class="view-section hidden space-y-4">
+        <!-- Workforce KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="civic-card p-3.5">
+            <div class="text-[11px] font-medium text-slate-500">Total Sanitation Workforce</div>
+            <div class="text-[22px] font-bold font-mono text-slate-900 mt-0.5 tabular-nums">142</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Drivers, Helpers & Sanitary Inspectors</div>
+          </div>
+          <div class="civic-card p-3.5 border-l-4 border-l-[#15803D]">
+            <div class="text-[11px] font-medium text-slate-500">Active On-Duty (Shift A)</div>
+            <div id="emp-kpi-active" class="text-[22px] font-bold font-mono text-[#15803D] mt-0.5 tabular-nums">118</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Biometric Attendance Verified</div>
+          </div>
+          <div class="civic-card p-3.5 border-l-4 border-l-[#1D4ED8]">
+            <div id="emp-kpi-assigned-label" class="text-[11px] font-medium text-slate-500">Currently Executing Tasks</div>
+            <div id="emp-kpi-busy" class="text-[22px] font-bold font-mono text-[#1D4ED8] mt-0.5 tabular-nums">6</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Compactor & Ghantagadi Crew</div>
+          </div>
+          <div class="civic-card p-3.5 border-l-4 border-l-slate-400">
+            <div class="text-[11px] font-medium text-slate-500">Off-Shift / Leave</div>
+            <div class="text-[22px] font-bold font-mono text-slate-700 mt-0.5 tabular-nums">24</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Scheduled Shift B Roster</div>
+          </div>
+        </div>
+
+        <!-- Employee Roster Table -->
+        <div class="civic-card overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-[#DCE2EA] bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-[13px] font-bold text-slate-900">Sanitation Field Personnel & Vehicle Crew Directory</h2>
+            <div class="flex items-center gap-2">
+              <select id="emp-zone-filter" onchange="renderEmployeeManagement()" class="civic-input px-2.5 py-1 text-[12px]">
+                <option value="ALL">All Divisions</option>
+                <option value="Panchavati">Panchavati</option>
+                <option value="Nashik West">Nashik West</option>
+                <option value="Nashik East">Nashik East</option>
+                <option value="Satpur">Satpur</option>
+                <option value="CIDCO">CIDCO</option>
+                <option value="Nashik Road">Nashik Road</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[12px]">
+              <thead>
+                <tr class="border-b border-[#DCE2EA] bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase">
+                  <th class="py-2.5 px-3.5">Emp ID</th>
+                  <th class="py-2.5 px-3.5">Employee Name & Role</th>
+                  <th class="py-2.5 px-3.5">Assigned Division</th>
+                  <th class="py-2.5 px-3.5">Vehicle Reg. No.</th>
+                  <th class="py-2.5 px-3.5">Active Task</th>
+                  <th class="py-2.5 px-3.5">Availability Status</th>
+                  <th class="py-2.5 px-3.5 text-right">Duty Toggle</th>
+                </tr>
+              </thead>
+              <tbody id="employee-tbody" class="divide-y divide-slate-100">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 6: TASK ASSIGNMENT (Interactive Dispatch Console)         -->
+      <!-- ============================================================== -->
+      <section id="view-task-assignment" class="view-section hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left Dispatch Form (5 Cols) -->
+          <div class="lg:col-span-5 civic-card p-4">
+            <div class="border-b border-[#DCE2EA] pb-2.5 mb-3.5 flex items-center justify-between">
+              <div>
+                <h2 class="text-[14px] font-bold text-slate-900">Assign Waste Collection Task</h2>
+                <p class="text-[11px] text-slate-500">Dispatch sanitation vehicle & crew to critical smart bin</p>
+              </div>
+              <span class="font-mono text-[11px] px-2 py-0.5 bg-blue-50 text-[#1D4ED8] border border-blue-200 rounded font-semibold">DISPATCH</span>
+            </div>
+
+            <form id="task-assign-form" onsubmit="handleTaskAssignment(event)" class="space-y-3 text-[12px]">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">1. Select Target Smart Dustbin *</label>
+                <select id="assign-bin-select" onchange="onAssignBinChange()" required class="civic-input w-full px-2.5 py-2 font-medium">
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+
+              <!-- Auto-populated Bin Telemetry Preview Box -->
+              <div class="p-3 bg-[#F8FAFC] border border-[#DCE2EA] rounded-[4px] grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="text-[10px] font-semibold uppercase text-slate-400">Division & Location</div>
+                  <div id="assign-preview-location" class="font-semibold text-slate-800 mt-0.5">—</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-semibold uppercase text-slate-400">Current Fill Level</div>
+                  <div id="assign-preview-fill" class="font-mono font-bold text-slate-900 mt-0.5">—</div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">2. Select Available Employee / Crew *</label>
+                <select id="assign-emp-select" required class="civic-input w-full px-2.5 py-2">
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">3. Task Priority *</label>
+                  <select id="assign-priority" class="civic-input w-full px-2.5 py-2 font-medium">
+                    <option value="CRITICAL">CRITICAL (Immediate ≤ 45m)</option>
+                    <option value="HIGH" selected>HIGH (Within 2 Hours)</option>
+                    <option value="NORMAL">NORMAL (Routine Shift)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">4. Scheduled Date & Time *</label>
+                  <input id="assign-datetime" type="datetime-local" value="2026-11-16T15:00" required class="civic-input w-full px-2.5 py-1.5 font-mono" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Supervisor Remarks / Route Note</label>
+                <input id="assign-notes" type="text" placeholder="e.g., Clear overflow around market entrance before evening rush" class="civic-input w-full px-2.5 py-2" />
+              </div>
+
+              <div class="pt-2 flex items-center justify-end gap-2">
+                <button type="submit" class="civic-btn w-full py-2.5 px-4 bg-[#1D4ED8] hover:bg-blue-800 text-white font-semibold text-[13px] flex items-center justify-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i> Dispatch Collection Order
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Active Task Queue (7 Cols) -->
+          <div class="lg:col-span-7 civic-card flex flex-col">
+            <div class="px-4 py-3 border-b border-[#DCE2EA] bg-[#FAFBFD] flex items-center justify-between">
+              <div>
+                <h2 class="text-[13px] font-bold text-slate-900">Dispatched Collection Orders Queue</h2>
+                <p class="text-[11px] text-slate-500">Live operational orders synced with Collection Monitoring</p>
+              </div>
+              <button onclick="switchView('collection-monitoring')" class="text-[12px] font-semibold text-[#1D4ED8] hover:underline flex items-center gap-1">
+                Open 7-Stage Tracker <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse text-[12px]">
+                <thead>
+                  <tr class="border-b border-[#DCE2EA] bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase">
+                    <th class="py-2.5 px-3">Task ID</th>
+                    <th class="py-2.5 px-3">Bin & Location</th>
+                    <th class="py-2.5 px-3">Assigned Crew</th>
+                    <th class="py-2.5 px-3">Priority</th>
+                    <th class="py-2.5 px-3">Current Stage</th>
+                  </tr>
+                </thead>
+                <tbody id="task-queue-tbody" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 7: COLLECTION MONITORING (7-Stage Workflow Tracker)       -->
+      <!-- ============================================================== -->
+      <section id="view-collection-monitoring" class="view-section hidden space-y-4">
+        <!-- Workflow Legend Banner -->
+        <div class="civic-card p-3.5 bg-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[14px] font-bold text-slate-900">End-to-End Waste Collection Execution Pipeline</h2>
+            <p class="text-[12px] text-slate-500">Real-time mobile telemetry stages from dispatch order to bin sensor reset.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 text-[10px] font-mono font-semibold">
+            <span class="px-2 py-1 bg-slate-100 border border-slate-300 rounded">1. ASSIGNED</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-slate-100 border border-slate-300 rounded">2. ACCEPTED</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded">3. NAVIGATE</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded">4. ARRIVED</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded">5. START</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded">6. COMPLETED</span>
+            <span class="text-slate-400">→</span>
+            <span class="px-2 py-1 bg-[#0F2942] text-white rounded">7. UPDATE</span>
+          </div>
+        </div>
+
+        <!-- Active Workflow Cards List -->
+        <div id="collection-workflow-list" class="space-y-3">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 8: ALERTS & NOTIFICATIONS                                 -->
+      <!-- ============================================================== -->
+      <section id="view-alerts" class="view-section hidden space-y-4">
+        <div class="civic-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setAlertFilter('ALL')" id="alert-tab-ALL" class="alert-filter-btn px-3 py-1.5 rounded-[4px] text-[12px] font-semibold bg-[#0F2942] text-white">All Incidents</button>
+            <button onclick="setAlertFilter('CRITICAL')" id="alert-tab-CRITICAL" class="alert-filter-btn px-3 py-1.5 rounded-[4px] text-[12px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Critical Fill / Overflow</button>
+            <button onclick="setAlertFilter('OFFLINE')" id="alert-tab-OFFLINE" class="alert-filter-btn px-3 py-1.5 rounded-[4px] text-[12px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Connectivity / Sensor</button>
+            <button onclick="setAlertFilter('DISPATCH')" id="alert-tab-DISPATCH" class="alert-filter-btn px-3 py-1.5 rounded-[4px] text-[12px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Task & SLA Reminders</button>
+          </div>
+          <button onclick="acknowledgeAllAlerts()" class="civic-btn px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-[12px] font-semibold text-slate-700">
+            Acknowledge All Active
+          </button>
+        </div>
+
+        <div id="alerts-full-list" class="space-y-2.5">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 9: ANALYTICS & REPORTS                                    -->
+      <!-- ============================================================== -->
+      <section id="view-analytics" class="view-section hidden space-y-4">
+        <!-- Report Control Bar -->
+        <div class="civic-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[14px] font-bold text-slate-900">Solid Waste Management Performance & Tonnage Analytics</h2>
+            <p class="text-[12px] text-slate-500">Swachh Survekshan & NMC Ward-Level Operational Audit Metrics</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="analytics-timeframe" onchange="updateAnalyticsCharts()" class="civic-input px-2.5 py-1.5 font-medium">
+              <option value="WEEK">Current Week (Nov 10 – Nov 16, 2026)</option>
+              <option value="MONTH">November 2026 Monthly Summary</option>
+            </select>
+            <button onclick="exportCSVReport()" class="civic-btn px-3.5 py-1.5 bg-[#0F2942] hover:bg-[#163859] text-white text-[12px] font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV Report
+            </button>
+          </div>
+        </div>
+
+        <!-- 2x2 Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Chart 1: Daily Waste Collection (Metric Tons) -->
+          <div class="civic-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-[13px] font-bold text-slate-900">Daily Waste Collection Tonnage (MT)</h3>
+                <p class="text-[11px] text-slate-500">Wet & Dry Segregated Waste Collected Across Nashik</p>
+              </div>
+              <span class="font-mono text-[11px] font-semibold text-[#15803D] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Avg 612 MT/Day</span>
+            </div>
+            <div class="h-[240px] relative">
+              <canvas id="chart-daily-tonnage"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Division-wise Pending vs Completed Collections -->
+          <div class="civic-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-[13px] font-bold text-slate-900">Division-Wise Completed vs. Pending Trips</h3>
+                <p class="text-[11px] text-slate-500">Comparison across all 6 NMC Administrative Divisions</p>
+              </div>
+              <span class="font-mono text-[11px] font-semibold text-slate-600">SLA Target: 92%</span>
+            </div>
+            <div class="h-[240px] relative">
+              <canvas id="chart-division-trips"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Bin Fill-Level Trends (24-Hour Cycle) -->
+          <div class="civic-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-[13px] font-bold text-slate-900">Hourly Bin Fill-Level Surge Trend</h3>
+                <p class="text-[11px] text-slate-500">Commercial Market Zones vs. Residential Wards</p>
+              </div>
+              <span class="font-mono text-[11px] font-semibold text-[#B45309] bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Peak: 11:00 & 19:00</span>
+            </div>
+            <div class="h-[240px] relative">
+              <canvas id="chart-fill-trends"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Employee & Fleet Efficiency -->
+          <div class="civic-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-[13px] font-bold text-slate-900">Top Sanitation Crew Turnaround Efficiency</h3>
+                <p class="text-[11px] text-slate-500">Completed Bins per Shift & SLA Adherence Score (%)</p>
+              </div>
+              <span class="font-mono text-[11px] font-semibold text-[#1D4ED8] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Shift A & B</span>
+            </div>
+            <div class="h-[240px] relative">
+              <canvas id="chart-employee-perf"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 10: SETTINGS (System Configuration)                       -->
+      <!-- ============================================================== -->
+      <section id="view-settings" class="view-section hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="civic-card p-4 space-y-4">
+            <div class="border-b border-[#DCE2EA] pb-2.5">
+              <h2 class="text-[14px] font-bold text-slate-900">IoT Telemetry & Fill-Level Alert Thresholds</h2>
+              <p class="text-[12px] text-slate-500">Configure automated escalation rules for NMC smart dustbins</p>
+            </div>
+            <div class="space-y-3 text-[12px]">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Critical / Overflow Alert Threshold (%)</label>
+                <input id="setting-crit-threshold" type="number" value="80" min="60" max="95" class="civic-input w-full px-3 py-2 font-mono" />
+                <p class="text-[11px] text-slate-500 mt-1">Bins at or above this percentage trigger red priority status and auto-suggest dispatch.</p>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Moderate / Warning Fill Threshold (%)</label>
+                <input id="setting-mod-threshold" type="number" value="50" min="30" max="75" class="civic-input w-full px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">LoRaWAN Sensor Polling Interval</label>
+                <select class="civic-input w-full px-3 py-2">
+                  <option>Every 5 Minutes (Standard Civic Mode)</option>
+                  <option>Every 2 Minutes (High-Alert Festival / Kumbh Mela Mode)</option>
+                  <option>Every 15 Minutes (Battery Conservation)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Collection SLA Turnaround Timer (Minutes)</label>
+                <input type="number" value="60" class="civic-input w-full px-3 py-2 font-mono" />
+              </div>
+              <button onclick="showToast('System threshold parameters saved and broadcasted to 6 NMC division gateways.', 'success')" class="civic-btn px-4 py-2 bg-[#0F2942] hover:bg-[#163859] text-white font-semibold">
+                Save Configuration
+              </button>
+            </div>
+          </div>
+
+          <div class="civic-card p-4 space-y-4">
+            <div class="border-b border-[#DCE2EA] pb-2.5">
+              <h2 class="text-[14px] font-bold text-slate-900">NMC Administrative Divisions & Ward Mapping</h2>
+              <p class="text-[12px] text-slate-500">Official 6-zone municipal structure of Nashik city</p>
+            </div>
+            <div class="divide-y divide-slate-100 text-[12px]">
+              <div class="py-2 flex justify-between"><span class="font-semibold">1. Panchavati Division</span><span class="font-mono text-slate-600">Wards 1–6 • 92 Bins</span></div>
+              <div class="py-2 flex justify-between"><span class="font-semibold">2. Nashik East Division</span><span class="font-mono text-slate-600">Wards 7–11 • 78 Bins</span></div>
+              <div class="py-2 flex justify-between"><span class="font-semibold">3. Nashik West Division</span><span class="font-mono text-slate-600">Wards 12–16 • 86 Bins</span></div>
+              <div class="py-2 flex justify-between"><span class="font-semibold">4. Satpur Division</span><span class="font-mono text-slate-600">Wards 17–21 • 74 Bins</span></div>
+              <div class="py-2 flex justify-between"><span class="font-semibold">5. CIDCO Division</span><span class="font-mono text-slate-600">Wards 22–26 • 80 Bins</span></div>
+              <div class="py-2 flex justify-between"><span class="font-semibold">6. Nashik Road Division</span><span class="font-mono text-slate-600">Wards 27–31 • 70 Bins</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add New Bin Modal -->
+  <div id="add-bin-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#DCE2EA] rounded-[6px] max-w-md w-full p-4 shadow-lg">
+      <div class="flex items-center justify-between border-b border-[#DCE2EA] pb-2.5 mb-3">
+        <h3 class="text-[14px] font-bold text-slate-900">Register New Smart Dustbin</h3>
+        <button onclick="closeAddBinModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleAddNewBin(event)" class="space-y-3 text-[12px]">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">NMC Division</label>
+          <select id="new-bin-division" class="civic-input w-full px-2.5 py-2">
+            <option value="Panchavati">Panchavati</option>
+            <option value="Nashik West">Nashik West</option>
+            <option value="Nashik East">Nashik East</option>
+            <option value="Satpur">Satpur</option>
+            <option value="CIDCO">CIDCO</option>
+            <option value="Nashik Road">Nashik Road</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ward Number & Landmark Location</label>
+          <input id="new-bin-location" type="text" required placeholder="e.g., Ward 14 • Mahatma Nagar Water Tank" class="civic-input w-full px-2.5 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Capacity</label>
+            <select id="new-bin-capacity" class="civic-input w-full px-2.5 py-2">
+              <option value="1100L Compactor Bin">1100L Compactor Bin</option>
+              <option value="660L Twin-Litter Smart">660L Twin-Litter Smart</option>
+              <option value="240L Underground Sensor">240L Underground Sensor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Initial Fill (%)</label>
+            <input id="new-bin-fill" type="number" min="0" max="100" value="15" class="civic-input w-full px-2.5 py-2 font-mono" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddBinModal()" class="civic-btn px-3 py-1.5 border border-slate-300 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="civic-btn px-3.5 py-1.5 bg-[#0F2942] text-white font-semibold">Add to Registry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION STATE & LOGIC ==================== -->
+  <script>
+    // 1. MASTER OPERATIONAL DATASET FOR NASHIK MUNICIPAL CORPORATION (NMC)
+    const WORKFLOW_STAGES = [
+      'ASSIGNED',
+      'ACCEPTED',
+      'NAVIGATE',
+      'ARRIVED',
+      'START',
+      'COMPLETED',
+      'UPDATE'
+    ];
+
+    // Representative sample of 20 detailed telemetry nodes (representing the 480 citywide smart bins)
+    // Coordinates (x, y) mapped onto 800x480 Nashik schematic SVG canvas
+    let smartBins = [
+      { id: 'NMC-W02-014', division: 'Panchavati', ward: 'Ward 02', location: 'Panchavati Ramkund Gate 2', fill: 94, status: 'CRITICAL', battery: '92%', lastPing: '2 mins ago', capacity: '1100L Compactor Bin', coords: '20.0086° N, 73.7922° E', x: 425, y: 155 },
+      { id: 'NMC-W13-008', division: 'Nashik West', ward: 'Ward 13', location: 'College Road Big Bazaar Chowk', fill: 91, status: 'CRITICAL', battery: '88%', lastPing: '1 min ago', capacity: '1100L Compactor Bin', coords: '20.0052° N, 73.7634° E', x: 295, y: 205 },
+      { id: 'NMC-W24-031', division: 'CIDCO', ward: 'Ward 24', location: 'CIDCO Trimurti Chowk Market', fill: 89, status: 'CRITICAL', battery: '95%', lastPing: '3 mins ago', capacity: '1100L Compactor Bin', coords: '19.9698° N, 73.7521° E', x: 265, y: 345 },
+      { id: 'NMC-W28-019', division: 'Nashik Road', ward: 'Ward 28', location: 'Nashik Road Railway Station East', fill: 87, status: 'CRITICAL', battery: '81%', lastPing: '4 mins ago', capacity: '1100L Compactor Bin', coords: '19.9482° N, 73.8415° E', x: 645, y: 390 },
+      { id: 'NMC-W18-005', division: 'Satpur', ward: 'Ward 18', location: 'Satpur MIDC Gate 1 Bus Stop', fill: 84, status: 'CRITICAL', battery: '79%', lastPing: '2 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9912° N, 73.7245° E', x: 150, y: 230 },
+      { id: 'NMC-W12-022', division: 'Nashik West', ward: 'Ward 12', location: 'Gangapur Road Jehan Circle', fill: 81, status: 'CRITICAL', battery: '90%', lastPing: '5 mins ago', capacity: '660L Twin-Litter Smart', coords: '20.0145° N, 73.7510° E', x: 245, y: 150 },
+      { id: 'NMC-W08-011', division: 'Nashik East', ward: 'Ward 08', location: 'Dwarka Circle Sub-Way Plaza', fill: 76, status: 'MODERATE', battery: '94%', lastPing: '3 mins ago', capacity: '1100L Compactor Bin', coords: '19.9915° N, 73.7988° E', x: 465, y: 255 },
+      { id: 'NMC-W09-017', division: 'Nashik East', ward: 'Ward 09', location: 'Shalimar Main Market Square', fill: 72, status: 'MODERATE', battery: '85%', lastPing: '6 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9985° N, 73.7885° E', x: 415, y: 225 },
+      { id: 'NMC-W04-029', division: 'Panchavati', ward: 'Ward 04', location: 'Mhasrul Dindori Naka Junction', fill: 68, status: 'MODERATE', battery: '91%', lastPing: '4 mins ago', capacity: '1100L Compactor Bin', coords: '20.0295° N, 73.8020° E', x: 475, y: 95 },
+      { id: 'NMC-W25-012', division: 'CIDCO', ward: 'Ward 25', location: 'Uttam Nagar Sabji Mandi', fill: 64, status: 'MODERATE', battery: '87%', lastPing: '7 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9610° N, 73.7640° E', x: 315, y: 380 },
+      { id: 'NMC-W19-009', division: 'Satpur', ward: 'Ward 19', location: 'Ashok Nagar Pipeline Road', fill: 58, status: 'MODERATE', battery: '83%', lastPing: '8 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9850° N, 73.7390° E', x: 205, y: 265 },
+      { id: 'NMC-W30-003', division: 'Nashik Road', ward: 'Ward 30', location: 'Jail Road Shivaji Statue Chowk', fill: 53, status: 'MODERATE', battery: '96%', lastPing: '5 mins ago', capacity: '1100L Compactor Bin', coords: '19.9655° N, 73.8290° E', x: 595, y: 330 },
+      { id: 'NMC-W14-004', division: 'Nashik West', ward: 'Ward 14', location: 'Canada Corner Signal', fill: 34, status: 'NORMAL', battery: '98%', lastPing: '2 mins ago', capacity: '660L Twin-Litter Smart', coords: '20.0020° N, 73.7735° E', x: 345, y: 215 },
+      { id: 'NMC-W01-018', division: 'Panchavati', ward: 'Ward 01', location: 'Adgaon Naka Mumbai-Agra Hwy', fill: 28, status: 'NORMAL', battery: '92%', lastPing: '9 mins ago', capacity: '1100L Compactor Bin', coords: '20.0340° N, 73.8280° E', x: 580, y: 105 },
+      { id: 'NMC-W23-007', division: 'CIDCO', ward: 'Ward 23', location: 'Pawan Nagar Stadium Gate', fill: 22, status: 'NORMAL', battery: '95%', lastPing: '4 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9755° N, 73.7580° E', x: 290, y: 315 },
+      { id: 'NMC-W10-015', division: 'Nashik East', ward: 'Ward 10', location: 'Tapovan Kapila Sangam Park', fill: 19, status: 'NORMAL', battery: '91%', lastPing: '6 mins ago', capacity: '240L Underground Sensor', coords: '19.9970° N, 73.8145° E', x: 525, y: 215 },
+      { id: 'NMC-W29-021', division: 'Nashik Road', ward: 'Ward 29', location: 'Deolali Camp Rest Camp Rd', fill: 14, status: 'NORMAL', battery: '97%', lastPing: '3 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9410° N, 73.8240° E', x: 575, y: 425 },
+      { id: 'NMC-W15-026', division: 'Nashik West', ward: 'Ward 15', location: 'Indira Nagar Jogging Track', fill: 41, status: 'NORMAL', battery: '89%', lastPing: '5 mins ago', capacity: '660L Twin-Litter Smart', coords: '19.9780° N, 73.7810° E', x: 385, y: 305 },
+      { id: 'NMC-W05-033', division: 'Panchavati', ward: 'Ward 05', location: 'Peth Road Sharad Pawar Market', fill: 65, status: 'OFFLINE', battery: '18%', lastPing: '47 mins ago', capacity: '1100L Compactor Bin', coords: '20.0190° N, 73.7945° E', x: 440, y: 125 },
+      { id: 'NMC-W20-010', division: 'Satpur', ward: 'Ward 20', location: 'Ambad Link Road Industrial Gate', fill: 48, status: 'OFFLINE', battery: '22%', lastPing: '1 hr ago', capacity: '1100L Compactor Bin', coords: '19.9740° N, 73.7320° E', x: 175, y: 300 },
+    ];
+
+    // Baseline aggregate offsets so citywide KPIs reflect all 480 bins accurately while dynamically incrementing/decrementing
+    const CITY_BASELINE = {
+      totalBins: 480,
+      emptyOffset: 258,      // + sample normal (6) = 264
+      moderateOffset: 152,   // + sample moderate (6) = 158
+      criticalOffset: 52,    // + sample critical (6) = 58
+      totalEmployees: 142,
+      activeEmployees: 118,
+      pendingCollections: 44,
+      completedCollections: 196
+    };
+
+    let employees = [
+      { id: 'NMC-EMP-104', name: 'Santosh Patil', role: 'Senior Compactor Driver', division: 'Panchavati', vehicle: 'MH-15-GV-4021', available: false, currentTask: 'TSK-8841', x: 410, y: 170 },
+      { id: 'NMC-EMP-112', name: 'Vilas Jadhav', role: 'Heavy Fleet Operator', division: 'Nashik West', vehicle: 'MH-15-GV-4018', available: false, currentTask: 'TSK-8842', x: 310, y: 195 },
+      { id: 'NMC-EMP-119', name: 'Mahendra Gaikwad', role: 'Sanitation Crew Lead', division: 'CIDCO', vehicle: 'MH-15-GV-4034', available: false, currentTask: 'TSK-8843', x: 280, y: 335 },
+      { id: 'NMC-EMP-125', name: 'Anil Shinde', role: 'Compactor Driver', division: 'Nashik Road', vehicle: 'MH-15-GV-4009', available: true, currentTask: null, x: 620, y: 375 },
+      { id: 'NMC-EMP-131', name: 'Priya Kulkarni', role: 'Sanitary Inspector (Ward 12–16)', division: 'Nashik West', vehicle: 'MH-15-SUP-104', available: true, currentTask: null, x: 265, y: 165 },
+      { id: 'NMC-EMP-138', name: 'Sneha Joshi', role: 'Sanitary Inspector (Ward 1–6)', division: 'Panchavati', vehicle: 'MH-15-SUP-101', available: true, currentTask: null, x: 450, y: 140 },
+      { id: 'NMC-EMP-144', name: 'Dnyaneshwar Pawar', role: 'Ghantagadi Operator', division: 'Satpur', vehicle: 'MH-15-GV-4052', available: true, currentTask: null, x: 165, y: 245 },
+      { id: 'NMC-EMP-152', name: 'Rajendra Sonawane', role: 'Compactor Driver', division: 'Nashik East', vehicle: 'MH-15-GV-4027', available: true, currentTask: null, x: 455, y: 245 },
+    ];
+
+    let collectionTasks = [
+      {
+        id: 'TSK-8841',
+        binId: 'NMC-W02-014',
+        location: 'Panchavati Ramkund Gate 2',
+        division: 'Panchavati',
+        fillAtDispatch: 94,
+        empId: 'NMC-EMP-104',
+        empName: 'Santosh Patil',
+        vehicle: 'MH-15-GV-4021',
+        priority: 'CRITICAL',
+        scheduledTime: '2026-11-16 14:30',
+        stageIndex: 4, // START
+        notes: 'High pilgrim footfall near Godavari ghat'
+      },
+      {
+        id: 'TSK-8842',
+        binId: 'NMC-W13-008',
+        location: 'College Road Big Bazaar Chowk',
+        division: 'Nashik West',
+        fillAtDispatch: 91,
+        empId: 'NMC-EMP-112',
+        empName: 'Vilas Jadhav',
+        vehicle: 'MH-15-GV-4018',
+        priority: 'CRITICAL',
+        scheduledTime: '2026-11-16 14:35',
+        stageIndex: 2, // NAVIGATE
+        notes: 'Commercial zone afternoon clearance'
+      },
+      {
+        id: 'TSK-8843',
+        binId: 'NMC-W24-031',
+        location: 'CIDCO Trimurti Chowk Market',
+        division: 'CIDCO',
+        fillAtDispatch: 89,
+        empId: 'NMC-EMP-119',
+        empName: 'Mahendra Gaikwad',
+        vehicle: 'MH-15-GV-4034',
+        priority: 'HIGH',
+        scheduledTime: '2026-11-16 14:40',
+        stageIndex: 1, // ACCEPTED
+        notes: 'Market lane access clear'
+      }
+    ];
+
+    let systemAlerts = [
+      { id: 'ALT-901', type: 'CRITICAL', title: 'Critical Fill Level (94%) — Overflow Imminent', binId: 'NMC-W02-014', location: 'Panchavati • Ramkund Gate 2', time: '2 mins ago', acknowledged: false },
+      { id: 'ALT-902', type: 'CRITICAL', title: 'Critical Fill Level (91%) — Commercial Zone', binId: 'NMC-W13-008', location: 'Nashik West • College Road Big Bazaar Chowk', time: '5 mins ago', acknowledged: false },
+      { id: 'ALT-903', type: 'CRITICAL', title: 'Critical Fill Level (89%) — Market Area', binId: 'NMC-W24-031', location: 'CIDCO • Trimurti Chowk Market', time: '9 mins ago', acknowledged: false },
+      { id: 'ALT-904', type: 'OFFLINE', title: 'IoT Ultrasonic Sensor Telemetry Timeout (47m)', binId: 'NMC-W05-033', location: 'Panchavati • Peth Road Market', time: '14 mins ago', acknowledged: false },
+      { id: 'ALT-905', type: 'CRITICAL', title: 'Critical Fill Level (87%) — Transit Hub', binId: 'NMC-W28-019', location: 'Nashik Road • Railway Station East', time: '18 mins ago', acknowledged: false },
+      { id: 'ALT-906', type: 'DISPATCH', title: 'SLA Reminder: Satpur MIDC Gate 1 Bin at 84%', binId: 'NMC-W18-005', location: 'Satpur • MIDC Gate 1 Bus Stop', time: '22 mins ago', acknowledged: false },
+      { id: 'ALT-907', type: 'OFFLINE', title: 'Low Battery Warning (22%) on LoRa Node', binId: 'NMC-W20-010', location: 'Satpur • Ambad Link Road', time: '35 mins ago', acknowledged: true },
+    ];
+
+    let currentView = 'overview';
+    let currentAlertFilter = 'ALL';
+    let selectedMapEntity = null;
+    let chartsInitialized = false;
+    let chartInstances = {};
+
+    // 2. NAVIGATION & VIEW CONTROLLER
+    const VIEW_METADATA = {
+      'overview': { title: 'Citywide Waste Command Overview', breadcrumb: 'Dashboard Overview' },
+      'live-monitoring': { title: 'Live Smart Bin Telemetry Monitoring', breadcrumb: 'Live Bin Monitoring' },
+      'live-map': { title: 'Nashik City GIS & Fleet Tactical Map', breadcrumb: 'Live Map' },
+      'bin-management': { title: 'Smart Dustbin Asset Registry', breadcrumb: 'Bin Management' },
+      'employee-management': { title: 'Sanitation Workforce & Fleet Roster', breadcrumb: 'Employee Management' },
+      'task-assignment': { title: 'Waste Collection Task Dispatch', breadcrumb: 'Task Assignment' },
+      'collection-monitoring': { title: '7-Stage Collection Workflow Monitoring', breadcrumb: 'Collection Monitoring' },
+      'alerts': { title: 'Operational Alerts & SLA Incident Log', breadcrumb: 'Alerts & Notifications' },
+      'analytics': { title: 'Municipal Waste Analytics & Reports', breadcrumb: 'Analytics & Reports' },
+      'settings': { title: 'System Thresholds & Division Settings', breadcrumb: 'Settings' },
+    };
+
+    function switchView(viewKey) {
+      currentView = viewKey;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewKey}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Sidebar Active Styling
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isMatch = btn.getAttribute('data-view') === viewKey;
+        if (isMatch) {
+          btn.classList.add('bg-[#163859]', 'text-white', 'border-l-[3px]', 'border-[#60A5FA]');
+          btn.classList.remove('text-slate-300', 'hover:bg-[#163859]/60');
+        } else {
+          btn.classList.remove('bg-[#163859]', 'text-white', 'border-l-[3px]', 'border-[#60A5FA]');
+          btn.classList.add('text-slate-300', 'hover:bg-[#163859]/60');
+        }
+      });
+
+      // Update Header Titles
+      const meta = VIEW_METADATA[viewKey] || VIEW_METADATA['overview'];
+      document.getElementById('top-page-title').textContent = meta.title;
+      document.getElementById('top-breadcrumb').textContent = meta.breadcrumb;
+
+      // Close mobile sidebar if open
+      toggleSidebar(false);
+
+      // Render view-specific dynamic content
+      refreshAllViews();
+      if (viewKey === 'analytics') {
+        setTimeout(initOrUpdateAnalyticsCharts, 40);
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleDropdown(id, forceState) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const otherId = id === 'notif-dropdown' ? 'profile-dropdown' : 'notif-dropdown';
+      document.getElementById(otherId)?.classList.add('hidden');
+      if (typeof forceState === 'boolean') {
+        el.classList.toggle('hidden', !forceState);
+      } else {
+        el.classList.toggle('hidden');
+      }
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notif-btn') && !e.target.closest('#notif-dropdown')) {
+        document.getElementById('notif-dropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('[onclick*="profile-dropdown"]') && !e.target.closest('#profile-dropdown')) {
+        document.getElementById('profile-dropdown')?.classList.add('hidden');
+      }
+    });
+
+    // 3. HELPER FUNCTIONS FOR STATUS BADGES & FILL BARS
+    function getFillSemantic(bin) {
+      if (bin.status === 'OFFLINE') {
+        return {
+          label: 'OFFLINE',
+          textClass: 'text-slate-600',
+          bgClass: 'bg-slate-100 border-slate-300',
+          barClass: 'bg-slate-400',
+          hex: '#475569'
+        };
+      }
+      if (bin.fill >= 80) {
+        return {
+          label: 'CRITICAL',
+          textClass: 'text-[#B91C1C]',
+          bgClass: 'bg-[#FEF2F2] border-red-200',
+          barClass: 'bg-[#B91C1C]',
+          hex: '#B91C1C'
+        };
+      }
+      if (bin.fill >= 50) {
+        return {
+          label: 'MODERATE',
+          textClass: 'text-[#B45309]',
+          bgClass: 'bg-[#FFFBEB] border-amber-200',
+          barClass: 'bg-[#B45309]',
+          hex: '#B45309'
+        };
+      }
+      return {
+        label: 'NORMAL',
+        textClass: 'text-[#15803D]',
+        bgClass: 'bg-[#F0FDF4] border-emerald-200',
+        barClass: 'bg-[#15803D]',
+        hex: '#15803D'
+      };
+    }
+
+    function renderFillBarHTML(bin) {
+      const sem = getFillSemantic(bin);
+      return `
+        <div class="flex items-center gap-2">
+          <div class="flex-1 h-2 bg-slate-200 rounded-[2px] overflow-hidden">
+            <div class="h-full ${sem.barClass}" style="width: ${bin.fill}%"></div>
+          </div>
+          <span class="font-mono font-bold text-[11px] tabular-nums w-9 text-right ${sem.textClass}">${bin.fill}%</span>
+        </div>
+      `;
+    }
+
+    function computeCityKPIs() {
+      let normalSample = 0, modSample = 0, critSample = 0, offlineCount = 0;
+      smartBins.forEach(b => {
+        if (b.status === 'OFFLINE') offlineCount++;
+        else if (b.fill >= 80) critSample++;
+        else if (b.fill >= 50) modSample++;
+        else normalSample++;
+      });
+      return {
+        totalBins: CITY_BASELINE.totalBins,
+        emptyBins: CITY_BASELINE.emptyOffset + normalSample,
+        moderateBins: CITY_BASELINE.moderateOffset + modSample,
+        criticalBins: CITY_BASELINE.criticalOffset + critSample,
+        offlineBins: offlineCount,
+        totalEmployees: CITY_BASELINE.totalEmployees,
+        activeEmployees: CITY_BASELINE.activeEmployees,
+        pendingCollections: CITY_BASELINE.pendingCollections,
+        completedCollections: CITY_BASELINE.completedCollections
+      };
+    }
+
+    // 4. MASTER REFRESH ROUTINE
+    function refreshAllViews() {
+      const kpis = computeCityKPIs();
+
+      // Sync top badges & sidebar counters
+      document.getElementById('nav-critical-badge').textContent = kpis.criticalBins;
+      document.getElementById('header-critical-count').textContent = kpis.criticalBins;
+      const activeTasksCount = collectionTasks.filter(t => t.stageIndex < 6).length;
+      document.getElementById('nav-active-tasks-badge').textContent = activeTasksCount;
+      const unackAlerts = systemAlerts.filter(a => !a.acknowledged).length;
+      document.getElementById('nav-alerts-badge').textContent = unackAlerts;
+
+      renderHeaderNotifDropdown();
+      renderOverview(kpis);
+      renderLiveMonitoring();
+      renderFullMap();
+      renderBinManagement();
+      renderEmployeeManagement();
+      renderTaskAssignmentView();
+      renderCollectionMonitoring();
+      renderAlertsView();
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderHeaderNotifDropdown() {
+      const container = document.getElementById('header-notif-list');
+      container.innerHTML = systemAlerts.slice(0, 4).map(a => `
+        <div class="p-2.5 hover:bg-slate-50 flex items-start gap-2">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${a.type === 'CRITICAL' ? 'bg-[#B91C1C]' : a.type === 'OFFLINE' ? 'bg-slate-500' : 'bg-[#1D4ED8]'}"></span>
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-slate-800 leading-snug">${a.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${a.location} • ${a.time}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 5. RENDER DASHBOARD OVERVIEW
+    function renderOverview(kpis) {
+      // 8 KPI Cards (4x2 Compact Grid)
+      const kpiCards = [
+        { label: 'Total Smart Bins', value: kpis.totalBins, sub: 'Across 6 NMC Divisions', icon: 'trash-2', accent: 'border-l-[#0F2942]', valColor: 'text-slate-900' },
+        { label: 'Empty / Normal Bins', value: kpis.emptyBins, sub: '0–49% Fill • Optimal', icon: 'check-circle-2', accent: 'border-l-[#15803D]', valColor: 'text-[#15803D]' },
+        { label: 'Partially Filled Bins', value: kpis.moderateBins, sub: '50–79% Fill • Monitor', icon: 'gauge', accent: 'border-l-[#B45309]', valColor: 'text-[#B45309]' },
+        { label: 'Full / Critical Bins', value: kpis.criticalBins, sub: '≥80% Fill • Action Req.', icon: 'alert-octagon', accent: 'border-l-[#B91C1C]', valColor: 'text-[#B91C1C]' },
+        { label: 'Total Employees', value: kpis.totalEmployees, sub: 'Sanitation & Fleet Staff', icon: 'users', accent: 'border-l-[#0F2942]', valColor: 'text-slate-900' },
+        { label: 'Active Employees', value: kpis.activeEmployees, sub: 'On-Duty Shift A/B (83%)', icon: 'user-check', accent: 'border-l-[#15803D]', valColor: 'text-[#15803D]' },
+        { label: 'Pending Collections', value: kpis.pendingCollections, sub: `${collectionTasks.filter(t => t.stageIndex < 6).length} Live Fleet Active`, icon: 'clock', accent: 'border-l-[#B45309]', valColor: 'text-[#B45309]' },
+        { label: 'Completed Collections', value: kpis.completedCollections, sub: "Today's Target: 240 Trips", icon: 'truck', accent: 'border-l-[#1D4ED8]', valColor: 'text-[#1D4ED8]' },
+      ];
+
+      document.getElementById('overview-kpi-grid').innerHTML = kpiCards.map(c => `
+        <div class="civic-card p-3 border-l-4 ${c.accent} flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${c.label}</div>
+            <div class="text-[22px] font-bold font-mono tabular-nums leading-tight mt-1 ${c.valColor}">${c.value}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${c.sub}</div>
+          </div>
+          <div class="p-1.5 bg-slate-100 rounded-[4px] text-slate-600">
+            <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+          </div>
+        </div>
+      `).join('');
+
+      // Critical & High-Fill Bins Priority Queue Table
+      const priorityBins = [...smartBins]
+        .filter(b => b.status !== 'OFFLINE')
+        .sort((a, b) => b.fill - a.fill)
+        .slice(0, 6);
+
+      document.getElementById('overview-critical-tbody').innerHTML = priorityBins.map(bin => {
+        const assignedTask = collectionTasks.find(t => t.binId === bin.id && t.stageIndex < 6);
+        return `
+          <tr class="hover:bg-slate-50/90">
+            <td class="py-2 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">${bin.id}</td>
+            <td class="py-2 px-3">
+              <div class="font-semibold text-slate-800 leading-tight">${bin.location}</div>
+              <div class="text-[11px] text-slate-500">${bin.division} • ${bin.ward}</div>
+            </td>
+            <td class="py-2 px-3">${renderFillBarHTML(bin)}</td>
+            <td class="py-2 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${bin.lastPing}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap">
+              ${assignedTask
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-blue-50 text-[#1D4ED8] border border-blue-200 font-mono text-[10px] font-semibold">${WORKFLOW_STAGES[assignedTask.stageIndex]}</span>`
+                : `<button onclick="quickDispatchBin('${bin.id}')" class="civic-btn px-2.5 py-1 bg-[#0F2942] hover:bg-[#1D4ED8] text-white text-[11px] font-semibold">Dispatch</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Mini Tactical Map SVG
+      renderMiniTacticalMap();
+
+      // Active Collection Workflow Snapshot
+      const activeTasks = collectionTasks.slice(0, 3);
+      document.getElementById('overview-workflow-snapshot').innerHTML = activeTasks.map(t => {
+        const pct = Math.round(((t.stageIndex + 1) / WORKFLOW_STAGES.length) * 100);
+        return `
+          <div class="p-2 border border-[#DCE2EA] rounded-[4px] bg-[#FAFBFD]">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-mono font-bold text-slate-900">${t.binId} <span class="font-sans font-normal text-slate-600">• ${t.empName}</span></span>
+              <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-blue-50 text-[#1D4ED8] border border-blue-200 text-[10px]">${WORKFLOW_STAGES[t.stageIndex]}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-[2px] overflow-hidden">
+              <div class="h-full bg-[#1D4ED8] transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Priority System Alerts (Top 4)
+      document.getElementById('overview-alerts-list').innerHTML = systemAlerts.slice(0, 4).map(a => `
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 ${
+              a.type === 'CRITICAL' ? 'bg-[#FEF2F2] text-[#B91C1C] border-red-200' :
+              a.type === 'OFFLINE' ? 'bg-slate-100 text-slate-700 border-slate-300' :
+              'bg-amber-50 text-[#B45309] border-amber-200'
+            }">${a.type}</span>
+            <div class="min-w-0">
+              <div class="text-[12px] font-semibold text-slate-800 truncate">${a.title}</div>
+              <div class="text-[11px] text-slate-500 truncate">${a.location} • <span class="font-mono">${a.binId}</span></div>
+            </div>
+          </div>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0">${a.time}</span>
+        </div>
+      `).join('');
+
+      // Division-Wise Collection Progress
+      const divisionsData = [
+        { name: 'Panchavati Division', done: 41, target: 48 },
+        { name: 'Nashik West Division', done: 38, target: 44 },
+        { name: 'CIDCO Division', done: 34, target: 42 },
+        { name: 'Nashik East Division', done: 31, target: 38 },
+        { name: 'Nashik Road Division', done: 28, target: 36 },
+        { name: 'Satpur Division', done: 24, target: 32 },
+      ];
+      document.getElementById('overview-division-progress').innerHTML = divisionsData.map(d => {
+        const pct = Math.round((d.done / d.target) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[12px] mb-1">
+              <span class="font-semibold text-slate-800">${d.name}</span>
+              <span class="font-mono text-[11px] text-slate-600 tabular-nums">${d.done}/${d.target} Trips (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 border border-slate-200/80 rounded-[2px] overflow-hidden">
+              <div class="h-full bg-[#0F2942]" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 6. SCHEMATIC VECTOR MAPS OF NASHIK CITY (Godavari River + 6 Divisions)
+    function buildNashikBaseSVG(isMini) {
+      return `
+        <!-- Subtle Urban Grid -->
+        <defs>
+          <pattern id="cityGrid-${isMini ? 'm' : 'f'}" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#DCE3EC" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="800" height="480" fill="#EDF2F7"/>
+        <rect width="800" height="480" fill="url(#cityGrid-${isMini ? 'm' : 'f'})"/>
+
+        <!-- Division Zone Polygons (Restrained Civic Tints) -->
+        <polygon points="350,40 640,40 610,185 370,185" fill="#E2E8F0" fill-opacity="0.55" stroke="#CBD5E1" stroke-width="1.2"/>
+        <polygon points="110,120 365,120 365,260 120,250" fill="#E0F2FE" fill-opacity="0.45" stroke="#CBD5E1" stroke-width="1.2"/>
+        <polygon points="370,190 560,190 540,305 370,295" fill="#FEF3C7" fill-opacity="0.35" stroke="#CBD5E1" stroke-width="1.2"/>
+        <polygon points="95,255 245,255 245,355 95,355" fill="#E2E8F0" fill-opacity="0.55" stroke="#CBD5E1" stroke-width="1.2"/>
+        <polygon points="245,285 415,295 415,435 215,435" fill="#DCFCE7" fill-opacity="0.4" stroke="#CBD5E1" stroke-width="1.2"/>
+        <polygon points="505,295 735,295 735,455 505,455" fill="#E0E7FF" fill-opacity="0.45" stroke="#CBD5E1" stroke-width="1.2"/>
+
+        <!-- Major Arterial Highways (NH-3 Mumbai-Agra, Pune Hwy, Gangapur Rd) -->
+        <path d="M 60 390 L 380 245 L 620 75" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+        <path d="M 60 390 L 380 245 L 620 75" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6,4" fill="none"/>
+        <path d="M 380 245 L 680 430" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+        <path d="M 140 155 L 380 215" stroke="#FFFFFF" stroke-width="5" fill="none"/>
+
+        <!-- River Godavari Course through Nashik -->
+        <path d="M 120 125 Q 270 155, 415 170 T 720 235" stroke="#93C5FD" stroke-width="11" stroke-linecap="round" fill="none" opacity="0.8"/>
+        <path d="M 120 125 Q 270 155, 415 170 T 720 235" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+        <text x="565" y="196" fill="#1D4ED8" font-size="10" font-family="Inter, sans-serif" font-weight="600" opacity="0.85">GODAVARI RIVER</text>
+
+        <!-- Division Labels -->
+        <text x="480" y="72" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">PANCHAVATI</text>
+        <text x="195" y="142" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">NASHIK WEST</text>
+        <text x="435" y="280" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">NASHIK EAST</text>
+        <text x="120" y="338" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">SATPUR MIDC</text>
+        <text x="290" y="418" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">CIDCO ZONE</text>
+        <text x="580" y="318" fill="#334155" font-size="11" font-weight="700" font-family="Inter, sans-serif" letter-spacing="0.06em">NASHIK ROAD</text>
+      `;
+    }
+
+    function renderMiniTacticalMap() {
+      const container = document.getElementById('overview-mini-map-container');
+      const pinsSVG = smartBins.map(bin => {
+        const sem = getFillSemantic(bin);
+        return `
+          <g class="map-pin" onclick="switchView('live-map'); setTimeout(() => inspectMapBin('${bin.id}'), 30)">
+            <circle cx="${bin.x}" cy="${bin.y}" r="${bin.fill >= 80 ? 8 : 6}" fill="${sem.hex}" stroke="#FFFFFF" stroke-width="2"/>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 800 480" class="w-full h-full object-cover">
+          ${buildNashikBaseSVG(true)}
+          ${pinsSVG}
+        </svg>
+      `;
+    }
+
+    function renderFullMap() {
+      const wrapper = document.getElementById('full-map-wrapper');
+      if (!wrapper) return;
+      const zoneFilter = document.getElementById('map-zone-filter')?.value || 'ALL';
+      const showFleet = document.getElementById('map-show-fleet')?.checked ?? true;
+
+      const filteredBins = smartBins.filter(b => zoneFilter === 'ALL' || b.division === zoneFilter);
+      const binMarkers = filteredBins.map(bin => {
+        const sem = getFillSemantic(bin);
+        const isSelected = selectedMapEntity && selectedMapEntity.type === 'BIN' && selectedMapEntity.id === bin.id;
+        return `
+          <g class="map-pin" onclick="inspectMapBin('${bin.id}')">
+            ${bin.fill >= 80 && bin.status !== 'OFFLINE' ? `<circle cx="${bin.x}" cy="${bin.y}" r="14" fill="#B91C1C" fill-opacity="0.18"/>` : ''}
+            <circle cx="${bin.x}" cy="${bin.y}" r="${isSelected ? 10 : 7.5}" fill="${sem.hex}" stroke="${isSelected ? '#0F2942' : '#FFFFFF'}" stroke-width="${isSelected ? 3 : 2}"/>
+            <text x="${bin.x}" y="${bin.y - 11}" text-anchor="middle" fill="#0F172A" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700">${bin.fill}%</text>
+          </g>
+        `;
+      }).join('');
+
+      const fleetMarkers = showFleet ? employees.filter(e => e.vehicle.includes('GV')).map(emp => `
+        <g class="map-pin" onclick="inspectMapEmployee('${emp.id}')">
+          <rect x="${emp.x - 13}" y="${emp.y - 9}" width="26" height="18" rx="3" fill="#0F2942" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="${emp.x}" y="${emp.y + 3}" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-family="JetBrains Mono, monospace" font-weight="700">GV</text>
+        </g>
+      `).join('') : '';
+
+      wrapper.innerHTML = `
+        <svg viewBox="0 0 800 480" class="w-full h-full">
+          ${buildNashikBaseSVG(false)}
+          ${binMarkers}
+          ${fleetMarkers}
+        </svg>
+      `;
+
+      // Render Active GPS Fleet list in sidebar
+      document.getElementById('map-fleet-list').innerHTML = employees.slice(0, 6).map(emp => `
+        <div onclick="inspectMapEmployee('${emp.id}')" class="p-2.5 hover:bg-slate-50 cursor-pointer flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-slate-900">${emp.name} <span class="font-mono text-[11px] text-[#1D4ED8]">(${emp.vehicle})</span></div>
+            <div class="text-[11px] text-slate-500">${emp.division} • ${emp.role}</div>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${emp.available ? 'bg-emerald-50 text-[#15803D] border border-emerald-200' : 'bg-amber-50 text-[#B45309] border border-amber-200'}">
+            ${emp.available ? 'IDLE' : 'ON ROUTE'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function inspectMapBin(binId) {
+      const bin = smartBins.find(b => b.id === binId);
+      if (!bin) return;
+      selectedMapEntity = { type: 'BIN', id: bin.id };
+      renderFullMap();
+      const sem = getFillSemantic(bin);
+
+      document.getElementById('map-inspector-card').innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${sem.bgClass} ${sem.textClass}">${sem.label}</span>
+          <span class="font-mono text-[11px] text-slate-500">${bin.lastPing}</span>
+        </div>
+        <h3 class="text-[15px] font-bold text-slate-900 font-mono">${bin.id}</h3>
+        <div class="text-[12px] font-semibold text-slate-700 mt-0.5">${bin.location}</div>
+        <div class="text-[11px] text-slate-500">${bin.division} Division • ${bin.ward}</div>
+
+        <div class="mt-3 p-2.5 bg-[#F8FAFC] border border-[#DCE2EA] rounded-[4px] space-y-2 text-[12px]">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-500 font-medium">Ultrasonic Fill Telemetry</span>
+              <span class="font-mono font-bold ${sem.textClass}">${bin.fill}%</span>
+            </div>
+            ${renderFillBarHTML(bin)}
+          </div>
+          <div class="flex justify-between text-[11px] pt-1 border-t border-slate-200/70">
+            <span class="text-slate-500">Coordinates:</span>
+            <span class="font-mono text-slate-800">${bin.coords}</span>
+          </div>
+          <div class="flex justify-between text-[11px]">
+            <span class="text-slate-500">Hardware / Battery:</span>
+            <span class="font-mono text-slate-800">${bin.capacity} • ${bin.battery}</span>
+          </div>
+        </div>
+
+        <button onclick="quickDispatchBin('${bin.id}')" class="mt-3 civic-btn w-full py-2 bg-[#1D4ED8] hover:bg-blue-800 text-white text-[12px] font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> Assign Collection Task
+        </button>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function inspectMapEmployee(empId) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      selectedMapEntity = { type: 'EMP', id: emp.id };
+      document.getElementById('map-inspector-card').innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#0F2942] text-white">GPS VEHICLE TELEMETRY</span>
+          <span class="font-mono text-[11px] text-emerald-700 font-semibold">ONLINE</span>
+        </div>
+        <h3 class="text-[15px] font-bold text-slate-900 font-mono">${emp.vehicle}</h3>
+        <div class="text-[12px] font-semibold text-slate-800 mt-0.5">${emp.name} (${emp.id})</div>
+        <div class="text-[11px] text-slate-500">${emp.role} • ${emp.division}</div>
+        <div class="mt-3 p-2.5 bg-[#F8FAFC] border border-[#DCE2EA] rounded-[4px] text-[12px] space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Duty Status:</span><span class="font-semibold">${emp.available ? 'Available for Dispatch' : 'Executing ' + emp.currentTask}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Speed / Ignition:</span><span class="font-mono">24 km/h • ON</span></div>
+        </div>
+      `;
+    }
+
+    // 7. RENDER LIVE BIN MONITORING
+    function renderLiveMonitoring() {
+      const search = (document.getElementById('mon-search')?.value || '').toLowerCase();
+      const divFilter = document.getElementById('mon-division-filter')?.value || 'ALL';
+      const statusFilter = document.getElementById('mon-status-filter')?.value || 'ALL';
+
+      const kpis = computeCityKPIs();
+      document.getElementById('mon-stat-normal').textContent = kpis.emptyBins;
+      document.getElementById('mon-stat-moderate').textContent = kpis.moderateBins;
+      document.getElementById('mon-stat-critical').textContent = kpis.criticalBins;
+      document.getElementById('mon-stat-offline').textContent = kpis.offlineBins;
+
+      const filtered = smartBins.filter(b => {
+        const matchesSearch = b.id.toLowerCase().includes(search) || b.location.toLowerCase().includes(search) || b.division.toLowerCase().includes(search) || b.ward.toLowerCase().includes(search);
+        const matchesDiv = divFilter === 'ALL' || b.division === divFilter;
+        let matchesStatus = true;
+        if (statusFilter === 'CRITICAL') matchesStatus = b.status !== 'OFFLINE' && b.fill >= 80;
+        else if (statusFilter === 'MODERATE') matchesStatus = b.status !== 'OFFLINE' && b.fill >= 50 && b.fill < 80;
+        else if (statusFilter === 'NORMAL') matchesStatus = b.status !== 'OFFLINE' && b.fill < 50;
+        else if (statusFilter === 'OFFLINE') matchesStatus = b.status === 'OFFLINE';
+        return matchesSearch && matchesDiv && matchesStatus;
+      });
+
+      document.getElementById('live-monitoring-tbody').innerHTML = filtered.map(bin => {
+        const sem = getFillSemantic(bin);
+        const activeTask = collectionTasks.find(t => t.binId === bin.id && t.stageIndex < 6);
+        return `
+          <tr class="hover:bg-slate-50/90">
+            <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900 whitespace-nowrap">${bin.id}</td>
+            <td class="py-2.5 px-3.5">
+              <div class="font-semibold text-slate-800">${bin.division}</div>
+              <div class="text-[11px] text-slate-500">${bin.ward}</div>
+            </td>
+            <td class="py-2.5 px-3.5 font-medium text-slate-800">${bin.location}</td>
+            <td class="py-2.5 px-3.5">${renderFillBarHTML(bin)}</td>
+            <td class="py-2.5 px-3.5">
+              <span class="inline-block px-2 py-0.5 rounded-[4px] border font-mono text-[10px] font-bold ${sem.bgClass} ${sem.textClass}">${sem.label}</span>
+            </td>
+            <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-600">
+              ${bin.status === 'OFFLINE' ? '<span class="text-red-600 font-semibold">No Signal</span>' : 'LoRa OK'} • ${bin.battery}
+            </td>
+            <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${bin.lastPing}</td>
+            <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+              ${activeTask
+                ? `<span class="font-mono text-[10px] font-semibold px-2 py-1 rounded bg-blue-50 text-[#1D4ED8] border border-blue-200">${activeTask.id} (${WORKFLOW_STAGES[activeTask.stageIndex]})</span>`
+                : `<button onclick="quickDispatchBin('${bin.id}')" class="civic-btn px-2.5 py-1 bg-[#1D4ED8] hover:bg-blue-800 text-white text-[11px] font-semibold">Assign Task</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function simulateTelemetryRefresh() {
+      smartBins.forEach(b => {
+        if (b.status !== 'OFFLINE' && b.fill < 98) {
+          b.fill = Math.min(100, b.fill + Math.floor(Math.random() * 3));
+          b.lastPing = 'Just now';
+        }
+      });
+      refreshAllViews();
+      showToast('LoRaWAN telemetry synchronized across 480 NMC smart bins.', 'info');
+    }
+
+    // 8. RENDER BIN MANAGEMENT
+    function renderBinManagement() {
+      const divs = [
+        { name: 'Panchavati', total: 92, wards: 'Wards 1–6' },
+        { name: 'Nashik West', total: 86, wards: 'Wards 12–16' },
+        { name: 'CIDCO', total: 80, wards: 'Wards 22–26' },
+        { name: 'Nashik East', total: 78, wards: 'Wards 7–11' },
+        { name: 'Satpur', total: 74, wards: 'Wards 17–21' },
+        { name: 'Nashik Road', total: 70, wards: 'Wards 27–31' },
+      ];
+      document.getElementById('bin-mgmt-divisions').innerHTML = divs.map(d => `
+        <div class="civic-card p-3">
+          <div class="text-[12px] font-bold text-slate-900">${d.name}</div>
+          <div class="text-[11px] text-slate-500">${d.wards}</div>
+          <div class="mt-1.5 font-mono text-[18px] font-bold text-[#0F2942] tabular-nums">${d.total} <span class="text-[11px] font-sans font-normal text-slate-500">Bins</span></div>
+        </div>
+      `).join('');
+
+      const q = (document.getElementById('bin-mgmt-search')?.value || '').toLowerCase();
+      const rows = smartBins.filter(b => b.id.toLowerCase().includes(q) || b.division.toLowerCase().includes(q) || b.location.toLowerCase().includes(q));
+      document.getElementById('bin-mgmt-tbody').innerHTML = rows.map(b => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${b.id}</td>
+          <td class="py-2.5 px-3.5">${b.division} (${b.ward})</td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-800">${b.location}</td>
+          <td class="py-2.5 px-3.5 text-slate-600">${b.capacity}</td>
+          <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-500">${b.coords}</td>
+          <td class="py-2.5 px-3.5 font-mono font-semibold">${b.fill}%</td>
+          <td class="py-2.5 px-3.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${b.status === 'OFFLINE' ? 'bg-red-50 text-[#B91C1C] border border-red-200' : 'bg-emerald-50 text-[#15803D] border border-emerald-200'}">
+              ${b.status === 'OFFLINE' ? 'MAINTENANCE REQ' : 'CALIBRATED OK'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddBinModal() {
+      document.getElementById('add-bin-modal').classList.remove('hidden');
+    }
+    function closeAddBinModal() {
+      document.getElementById('add-bin-modal').classList.add('hidden');
+    }
+    function handleAddNewBin(e) {
+      e.preventDefault();
+      const div = document.getElementById('new-bin-division').value;
+      const loc = document.getElementById('new-bin-location').value;
+      const cap = document.getElementById('new-bin-capacity').value;
+      const fill = parseInt(document.getElementById('new-bin-fill').value, 10) || 0;
+      const newId = `NMC-W${Math.floor(10 + Math.random() * 20)}-${Math.floor(100 + Math.random() * 899)}`;
+
+      smartBins.unshift({
+        id: newId,
+        division: div,
+        ward: 'New Node',
+        location: loc,
+        fill: fill,
+        status: fill >= 80 ? 'CRITICAL' : fill >= 50 ? 'MODERATE' : 'NORMAL',
+        battery: '100%',
+        lastPing: 'Just now',
+        capacity: cap,
+        coords: '19.9980° N, 73.7850° E',
+        x: 380,
+        y: 230
+      });
+      CITY_BASELINE.totalBins += 1;
+      closeAddBinModal();
+      e.target.reset();
+      refreshAllViews();
+      showToast(`Smart Bin ${newId} registered under ${div} Division.`, 'success');
+    }
+
+    // 9. RENDER EMPLOYEE MANAGEMENT
+    function renderEmployeeManagement() {
+      const zone = document.getElementById('emp-zone-filter')?.value || 'ALL';
+      const busyCount = employees.filter(e => !e.available).length;
+      document.getElementById('emp-kpi-busy').textContent = busyCount;
+
+      const list = employees.filter(e => zone === 'ALL' || e.division === zone);
+      document.getElementById('employee-tbody').innerHTML = list.map(emp => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3.5 font-mono font-semibold text-slate-700">${emp.id}</td>
+          <td class="py-2.5 px-3.5">
+            <div class="font-bold text-slate-900">${emp.name}</div>
+            <div class="text-[11px] text-slate-500">${emp.role}</div>
+          </td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-800">${emp.division}</td>
+          <td class="py-2.5 px-3.5 font-mono font-semibold text-[#0F2942]">${emp.vehicle}</td>
+          <td class="py-2.5 px-3.5 font-mono text-[11px]">
+            ${emp.currentTask ? `<span class="px-2 py-0.5 bg-blue-50 text-[#1D4ED8] border border-blue-200 rounded font-semibold">${emp.currentTask}</span>` : '<span class="text-slate-400">Standby</span>'}
+          </td>
+          <td class="py-2.5 px-3.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${emp.available ? 'bg-emerald-50 text-[#15803D] border border-emerald-200' : 'bg-amber-50 text-[#B45309] border border-amber-200'}">
+              ${emp.available ? 'AVAILABLE' : 'ON COLLECTION DUTY'}
+            </span>
+          </td>
+          <td class="py-2.5 px-3.5 text-right">
+            <button onclick="toggleEmployeeDuty('${emp.id}')" class="civic-btn px-2.5 py-1 border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">
+              ${emp.available ? 'Mark Busy' : 'Set Available'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleEmployeeDuty(empId) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp.available = !emp.available;
+      if (emp.available) emp.currentTask = null;
+      refreshAllViews();
+      showToast(`Duty status updated for ${emp.name}.`, 'info');
+    }
+
+    // 10. TASK ASSIGNMENT & QUICK DISPATCH
+    function quickDispatchBin(binId) {
+      switchView('task-assignment');
+      const select = document.getElementById('assign-bin-select');
+      if (select) {
+        select.value = binId;
+        onAssignBinChange();
+      }
+    }
+
+    function renderTaskAssignmentView() {
+      const binSelect = document.getElementById('assign-bin-select');
+      const empSelect = document.getElementById('assign-emp-select');
+      if (!binSelect || !empSelect) return;
+
+      const prevBin = binSelect.value;
+      const sortedBins = [...smartBins].sort((a, b) => b.fill - a.fill);
+      binSelect.innerHTML = sortedBins.map(b => `
+        <option value="${b.id}">${b.id} — ${b.location} (${b.fill}% Full)</option>
+      `).join('');
+      if (prevBin && sortedBins.some(b => b.id === prevBin)) {
+        binSelect.value = prevBin;
+      }
+      onAssignBinChange();
+
+      const availableEmps = employees.filter(e => e.available);
+      empSelect.innerHTML = availableEmps.length
+        ? availableEmps.map(e => `<option value="${e.id}">${e.name} • ${e.vehicle} (${e.division})</option>`).join('')
+        : '<option value="">All Shift A Crews Dispatched — Select Standby</option>';
+
+      // Render Dispatched Queue Table
+      document.getElementById('task-queue-tbody').innerHTML = collectionTasks.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-900">${t.id}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-mono font-semibold text-slate-800">${t.binId}</div>
+            <div class="text-[11px] text-slate-500">${t.location}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-semibold text-slate-800">${t.empName}</div>
+            <div class="font-mono text-[10px] text-slate-500">${t.vehicle}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${
+              t.priority === 'CRITICAL' ? 'bg-red-50 text-[#B91C1C] border border-red-200' :
+              t.priority === 'HIGH' ? 'bg-amber-50 text-[#B45309] border border-amber-200' :
+              'bg-slate-100 text-slate-700 border border-slate-300'
+            }">${t.priority}</span>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+              t.stageIndex === 6 ? 'bg-emerald-50 text-[#15803D] border border-emerald-200' : 'bg-blue-50 text-[#1D4ED8] border border-blue-200'
+            }">${WORKFLOW_STAGES[t.stageIndex]}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function onAssignBinChange() {
+      const binId = document.getElementById('assign-bin-select')?.value;
+      const bin = smartBins.find(b => b.id === binId);
+      if (!bin) return;
+      document.getElementById('assign-preview-location').textContent = `${bin.division} • ${bin.location}`;
+      const fillEl = document.getElementById('assign-preview-fill');
+      fillEl.textContent = `${bin.fill}% (${bin.capacity})`;
+      fillEl.className = `font-mono font-bold mt-0.5 ${bin.fill >= 80 ? 'text-[#B91C1C]' : bin.fill >= 50 ? 'text-[#B45309]' : 'text-[#15803D]'}`;
+    }
+
+    function handleTaskAssignment(e) {
+      e.preventDefault();
+      const binId = document.getElementById('assign-bin-select').value;
+      const empId = document.getElementById('assign-emp-select').value;
+      const priority = document.getElementById('assign-priority').value;
+      const dt = document.getElementById('assign-datetime').value.replace('T', ' ');
+      const notes = document.getElementById('assign-notes').value || 'Standard municipal clearance';
+
+      const bin = smartBins.find(b => b.id === binId);
+      const emp = employees.find(e => e.id === empId);
+      if (!bin || !emp) {
+        showToast('Please select a valid bin and an available crew member.', 'warning');
+        return;
+      }
+
+      const newTaskId = `TSK-${Math.floor(8844 + Math.random() * 900)}`;
+      collectionTasks.unshift({
+        id: newTaskId,
+        binId: bin.id,
+        location: bin.location,
+        division: bin.division,
+        fillAtDispatch: bin.fill,
+        empId: emp.id,
+        empName: emp.name,
+        vehicle: emp.vehicle,
+        priority: priority,
+        scheduledTime: dt,
+        stageIndex: 0, // ASSIGNED
+        notes: notes
+      });
+
+      emp.available = false;
+      emp.currentTask = newTaskId;
+      CITY_BASELINE.pendingCollections += 1;
+
+      systemAlerts.unshift({
+        id: `ALT-${Math.floor(910 + Math.random() * 80)}`,
+        type: 'DISPATCH',
+        title: `New Task ${newTaskId} Assigned to ${emp.name} (${emp.vehicle})`,
+        binId: bin.id,
+        location: `${bin.division} • ${bin.location}`,
+        time: 'Just now',
+        acknowledged: false
+      });
+
+      document.getElementById('assign-notes').value = '';
+      refreshAllViews();
+      showToast(`Collection Order ${newTaskId} dispatched to ${emp.name} for ${bin.id}.`, 'success');
+      switchView('collection-monitoring');
+    }
+
+    // 11. COLLECTION MONITORING (7-STAGE WORKFLOW TRACKER)
+    function renderCollectionMonitoring() {
+      const container = document.getElementById('collection-workflow-list');
+      if (!container) return;
+
+      container.innerHTML = collectionTasks.map(task => {
+        const isDone = task.stageIndex === WORKFLOW_STAGES.length - 1;
+        const stagesHTML = WORKFLOW_STAGES.map((stageName, idx) => {
+          const completed = idx < task.stageIndex || isDone;
+          const active = idx === task.stageIndex && !isDone;
+          let boxClass = 'bg-slate-100 text-slate-400 border-slate-200';
+          if (completed) boxClass = 'bg-[#F0FDF4] text-[#15803D] border-emerald-300 font-bold';
+          if (active) boxClass = 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-bold';
+
+          return `
+            <div class="flex-1 min-w-[88px] text-center py-1.5 px-1 rounded-[4px] border text-[10px] font-mono ${boxClass}">
+              ${idx + 1}. ${stageName}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="civic-card p-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-[13px] text-[#0F2942]">${task.id}</span>
+                  <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-800">${task.binId}</span>
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                    task.priority === 'CRITICAL' ? 'bg-red-50 text-[#B91C1C] border border-red-200' : 'bg-amber-50 text-[#B45309] border border-amber-200'
+                  }">${task.priority}</span>
+                </div>
+                <div class="text-[13px] font-bold text-slate-900 mt-1">${task.location} <span class="font-normal text-slate-500">(${task.division})</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Crew: <strong class="text-slate-700">${task.empName}</strong> • Vehicle: <span class="font-mono">${task.vehicle}</span> • Scheduled: <span class="font-mono">${task.scheduledTime}</span></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                ${isDone
+                  ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#F0FDF4] border border-emerald-200 text-[#15803D] text-[12px] font-bold">
+                       <i data-lucide="check-circle-2" class="w-4 h-4"></i> Bin Emptied & Telemetry Updated
+                     </span>`
+                  : `<button onclick="advanceTaskStage('${task.id}')" class="civic-btn px-3.5 py-1.5 bg-[#0F2942] hover:bg-[#1D4ED8] text-white text-[12px] font-semibold flex items-center gap-1.5">
+                       Advance to ${WORKFLOW_STAGES[task.stageIndex + 1]} <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                     </button>`
+                }
+              </div>
+            </div>
+
+            <!-- 7-Stage Visual Stepper -->
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              ${stagesHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function advanceTaskStage(taskId) {
+      const task = collectionTasks.find(t => t.id === taskId);
+      if (!task || task.stageIndex >= WORKFLOW_STAGES.length - 1) return;
+
+      task.stageIndex += 1;
+      const newStage = WORKFLOW_STAGES[task.stageIndex];
+
+      // When reaching final UPDATE stage, empty the smart bin, release employee, and increment completed KPIs!
+      if (newStage === 'UPDATE') {
+        const bin = smartBins.find(b => b.id === task.binId);
+        if (bin) {
+          bin.fill = 0;
+          bin.status = 'NORMAL';
+          bin.lastPing = 'Just now (Cleared)';
+        }
+        const emp = employees.find(e => e.id === task.empId);
+        if (emp) {
+          emp.available = true;
+          emp.currentTask = null;
+        }
+        CITY_BASELINE.completedCollections += 1;
+        CITY_BASELINE.pendingCollections = Math.max(0, CITY_BASELINE.pendingCollections - 1);
+        showToast(`Task ${task.id} COMPLETED & UPDATED. Bin ${task.binId} reset to 0% fill.`, 'success');
+      } else {
+        showToast(`Task ${task.id} transitioned to stage: ${newStage}`, 'info');
+      }
+
+      refreshAllViews();
+    }
+
+    // 12. ALERTS & NOTIFICATIONS
+    function setAlertFilter(filter) {
+      currentAlertFilter = filter;
+      document.querySelectorAll('.alert-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0F2942]', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`alert-tab-${filter}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+        activeBtn.classList.add('bg-[#0F2942]', 'text-white');
+      }
+      renderAlertsView();
+    }
+
+    function renderAlertsView() {
+      const listEl = document.getElementById('alerts-full-list');
+      if (!listEl) return;
+
+      const filtered = systemAlerts.filter(a => currentAlertFilter === 'ALL' || a.type === currentAlertFilter);
+      listEl.innerHTML = filtered.map(a => `
+        <div class="civic-card p-3.5 flex flex-wrap items-center justify-between gap-3 ${a.acknowledged ? 'opacity-65' : ''}">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
+              a.type === 'CRITICAL' ? 'bg-[#FEF2F2] text-[#B91C1C] border-red-200' :
+              a.type === 'OFFLINE' ? 'bg-slate-100 text-slate-700 border-slate-300' :
+              'bg-blue-50 text-[#1D4ED8] border-blue-200'
+            }">${a.type}</span>
+            <div>
+              <div class="text-[13px] font-bold text-slate-900">${a.title}</div>
+              <div class="text-[12px] text-slate-600 mt-0.5">Bin ID: <span class="font-mono font-semibold">${a.binId}</span> • ${a.location} • <span class="text-slate-400">${a.time}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${a.type === 'CRITICAL' ? `<button onclick="quickDispatchBin('${a.binId}')" class="civic-btn px-2.5 py-1 bg-[#1D4ED8] text-white text-[11px] font-semibold">Dispatch Truck</button>` : ''}
+            <button onclick="acknowledgeAlert('${a.id}')" class="civic-btn px-2.5 py-1 border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+              ${a.acknowledged ? 'Acknowledged' : 'Acknowledge'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function acknowledgeAlert(id) {
+      const a = systemAlerts.find(item => item.id === id);
+      if (a) a.acknowledged = true;
+      refreshAllViews();
+    }
+
+    function acknowledgeAllAlerts() {
+      systemAlerts.forEach(a => a.acknowledged = true);
+      refreshAllViews();
+      showToast('All active operational notifications marked as acknowledged.', 'info');
+    }
+
+    // 13. ANALYTICS & REPORTS (CHART.JS)
+    function initOrUpdateAnalyticsCharts() {
+      const timeframe = document.getElementById('analytics-timeframe')?.value || 'WEEK';
+      const multiplier = timeframe === 'MONTH' ? 4.2 : 1;
+
+      Object.values(chartInstances).forEach(c => c.destroy());
+
+      // Chart 1: Daily Waste Collection Tonnage (Metric Tons)
+      const ctx1 = document.getElementById('chart-daily-tonnage')?.getContext('2d');
+      if (ctx1) {
+        chartInstances.tonnage = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+              {
+                label: 'Wet Organic Waste (MT)',
+                data: [340, 355, 348, 362, 375, 390, 368].map(v => Math.round(v * multiplier)),
+                backgroundColor: '#15803D',
+                borderRadius: 2
+              },
+              {
+                label: 'Dry Recyclable Waste (MT)',
+                data: [245, 250, 240, 258, 265, 280, 255].map(v => Math.round(v * multiplier)),
+                backgroundColor: '#0F2942',
+                borderRadius: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, grid: { color: '#EEF2F6' } }
+            }
+          }
+        });
+      }
+
+      // Chart 2: Division-Wise Completed vs Pending Collections
+      const ctx2 = document.getElementById('chart-division-trips')?.getContext('2d');
+      if (ctx2) {
+        chartInstances.divisions = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Panchavati', 'Nashik West', 'CIDCO', 'Nashik East', 'Nashik Rd', 'Satpur'],
+            datasets: [
+              {
+                label: 'Completed Trips',
+                data: [41, 38, 34, 31, 28, 24].map(v => Math.round(v * multiplier)),
+                backgroundColor: '#1D4ED8',
+                borderRadius: 2
+              },
+              {
+                label: 'Pending Trips',
+                data: [7, 6, 8, 7, 8, 8],
+                backgroundColor: '#B45309',
+                borderRadius: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, grid: { color: '#EEF2F6' } }
+            }
+          }
+        });
+      }
+
+      // Chart 3: Hourly Bin Fill-Level Surge Trend
+      const ctx3 = document.getElementById('chart-fill-trends')?.getContext('2d');
+      if (ctx3) {
+        chartInstances.trends = new Chart(ctx3, {
+          type: 'line',
+          data: {
+            labels: ['06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+            datasets: [
+              {
+                label: 'Commercial Markets (Avg %)',
+                data: [28, 54, 82, 46, 79, 64],
+                borderColor: '#B91C1C',
+                backgroundColor: 'rgba(185, 28, 28, 0.08)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2
+              },
+              {
+                label: 'Residential Wards (Avg %)',
+                data: [35, 62, 41, 48, 59, 44],
+                borderColor: '#0F2942',
+                backgroundColor: 'transparent',
+                tension: 0.25,
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              y: { min: 0, max: 100, grid: { color: '#EEF2F6' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Chart 4: Employee Turnaround Performance
+      const ctx4 = document.getElementById('chart-employee-perf')?.getContext('2d');
+      if (ctx4) {
+        chartInstances.emp = new Chart(ctx4, {
+          type: 'bar',
+          data: {
+            labels: ['Santosh Patil', 'Vilas Jadhav', 'Mahendra Gaikwad', 'Anil Shinde', 'D. Pawar', 'R. Sonawane'],
+            datasets: [
+              {
+                label: 'SLA Adherence Score (%)',
+                data: [97, 94, 92, 95, 89, 91],
+                backgroundColor: '#15803D',
+                borderRadius: 2
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { min: 60, max: 100, grid: { color: '#EEF2F6' } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function updateAnalyticsCharts() {
+      initOrUpdateAnalyticsCharts();
+    }
+
+    function exportCSVReport() {
+      const headers = ['Bin_ID', 'Division', 'Ward', 'Location', 'Fill_Percent', 'Status', 'Battery', 'Last_Updated'];
+      const rows = smartBins.map(b => [b.id, b.division, b.ward, `"${b.location}"`, b.fill, b.status, b.battery, `"${b.lastPing}"`].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'NMC_Smart_Waste_Telemetry_Report_2026-11-16.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('NMC Solid Waste Telemetry CSV report downloaded.', 'success');
+    }
+
+    // 14. TOAST FEEDBACK & LIVE IST DIGITAL CLOCK
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderCol = type === 'success' ? 'border-l-[#15803D]' : type === 'warning' ? 'border-l-[#B45309]' : 'border-l-[#1D4ED8]';
+      toast.className = `pointer-events-auto bg-white border border-[#DCE2EA] border-l-4 ${borderCol} rounded-[4px] p-3 shadow-md text-[12px] text-slate-800 flex items-start justify-between gap-2`;
+      toast.innerHTML = `
+        <span class="font-medium leading-snug">${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 shrink-0">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4500);
+    }
+
+    function startISTClock() {
+      const clockEl = document.getElementById('live-ist-clock');
+      let sec = 0;
+      setInterval(() => {
+        sec = (sec + 1) % 60;
+        const sStr = String(sec).padStart(2, '0');
+        if (clockEl) {
+          clockEl.textContent = `Mon, 16 Nov 2026 • 14:40:${sStr} IST`;
+        }
+      }, 1000);
+    }
+
+    // INITIALIZE APPLICATION ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      switchView('overview');
+      startISTClock();
+    });
+  </script>
+</body>
+</html>

@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "backend/config/settings.py": {
-    "mtime": 1794753773.8607216,
-    "seen": 1794760239.195668,
-    "ast_hash": "ffc66f9fd1c4bb9183f762a555ffb9c0",
+    "mtime": 1797092204.7559838,
+    "seen": 1797095661.7485414,
+    "ast_hash": "06a34450cd2d7954912925039baf2cf7",
     "semantic_hash": ""
   },
   "backend/config/urls.py": {
-    "mtime": 1794753838.2212963,
-    "seen": 1794760239.1956687,
-    "ast_hash": "31195a92f11e32e5cf7cf2b1bad5ccdc",
+    "mtime": 1797092204.8226013,
+    "seen": 1797095661.7485428,
+    "ast_hash": "1c804bcf0acbcd6a008872c81cead6d9",
     "semantic_hash": ""
   },
   "backend/config/wsgi.py": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1794668496.8478193,
-    "seen": 1794760239.1956747,
-    "ast_hash": "0b551dbb670ca63e343be70282d0d662",
+    "mtime": 1797092205.0010269,
+    "seen": 1797095661.7485528,
+    "ast_hash": "a8861574f2dfb4016d89d202d30d3db8",
     "semantic_hash": ""
   },
   "frontend/src/App.jsx": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/layouts/DashboardLayout.jsx": {
-    "mtime": 1794758619.0963485,
-    "seen": 1794760239.1956794,
-    "ast_hash": "6ac662a80d08ba929c8ae8645e3f7dc2",
+    "mtime": 1797092205.3443043,
+    "seen": 1797095661.7485645,
+    "ast_hash": "ceea84ca5aa6284b1cf412747f7dd9d4",
     "semantic_hash": ""
   },
   "frontend/src/main.jsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "frontend/src/routes/AppRouter.jsx": {
-    "mtime": 1794758690.3291945,
-    "seen": 1794760239.1956847,
-    "ast_hash": "8dc723c87f069c611afea475f8d97a80",
+    "mtime": 1797092206.1624653,
+    "seen": 1797095661.7485764,
+    "ast_hash": "55914a4a249e54632393d947af052b68",
     "semantic_hash": ""
   },
   "frontend/src/routes/RootRedirect.jsx": {
@@ -269,10 +269,160 @@
     "ast_hash": "678122f716e31ef89f8e47c25aaa4c09",
     "semantic_hash": ""
   },
+  "backend/apps/bins/__init__.py": {
+    "mtime": 1797092204.609632,
+    "seen": 1797095661.7485209,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/apps.py": {
+    "mtime": 1797092204.6146157,
+    "seen": 1797095661.7485232,
+    "ast_hash": "d04f37d925d9a4207418121b73afae40",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/management/__init__.py": {
+    "mtime": 1797092204.6176186,
+    "seen": 1797095661.7485244,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/management/commands/__init__.py": {
+    "mtime": 1797092204.6291704,
+    "seen": 1797095661.7485259,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/management/commands/clear_demo.py": {
+    "mtime": 1797092204.6381762,
+    "seen": 1797095661.748527,
+    "ast_hash": "473cbc5617c138de1ebfb00d18157938",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/management/commands/load_nashik_demo.py": {
+    "mtime": 1797092204.7012248,
+    "seen": 1797095661.7485282,
+    "ast_hash": "551b9a229f867e393d8c2c55a7aa7475",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/migrations/0001_initial.py": {
+    "mtime": 1797092204.7202654,
+    "seen": 1797095661.7485292,
+    "ast_hash": "e6c3103535b256af226fa5255be7c86b",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/migrations/0002_bin_is_demo.py": {
+    "mtime": 1797092204.7229855,
+    "seen": 1797095661.7485301,
+    "ast_hash": "68f8023bf7183c19410f175651f4f0e3",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/migrations/__init__.py": {
+    "mtime": 1797092204.724002,
+    "seen": 1797095661.748531,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/models.py": {
+    "mtime": 1797092204.7279894,
+    "seen": 1797095661.7485325,
+    "ast_hash": "bd58cdfdbe0ebea154d421779eff87ec",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/serializers.py": {
+    "mtime": 1797092204.7359874,
+    "seen": 1797095661.7485335,
+    "ast_hash": "34d703503b81c14e32a4b6a9933e33fc",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/tests.py": {
+    "mtime": 1797092204.7409804,
+    "seen": 1797095661.7485344,
+    "ast_hash": "48de28cfe8822f220fd997abc381ebb0",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/urls.py": {
+    "mtime": 1797092204.7439847,
+    "seen": 1797095661.7485356,
+    "ast_hash": "db191e1ad2f0f0bc2792871cd7779371",
+    "semantic_hash": ""
+  },
+  "backend/apps/bins/views.py": {
+    "mtime": 1797092204.7469852,
+    "seen": 1797095661.7485366,
+    "ast_hash": "e5ced382553ec5e473e895833f61698d",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/bins/BinStatusBadge.jsx": {
+    "mtime": 1797092205.0423365,
+    "seen": 1797095661.7485578,
+    "ast_hash": "5adadd4eabd0af9e520969d4c4a3b28f",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/bins/FillLevelBar.jsx": {
+    "mtime": 1797092205.0713513,
+    "seen": 1797095661.7485585,
+    "ast_hash": "a50c4d9d83c44d148cab49bdde796bcd",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/bins/MapMarkerPopup.jsx": {
+    "mtime": 1797092205.114447,
+    "seen": 1797095661.74856,
+    "ast_hash": "747905b45d7e66c0b046ac830e473f41",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/bins/Pagination.jsx": {
+    "mtime": 1797092205.163963,
+    "seen": 1797095661.748561,
+    "ast_hash": "859391cbe15575a416f3ade0940cca0b",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/bins/BinDetailPage.jsx": {
+    "mtime": 1797092205.5091166,
+    "seen": 1797095661.748572,
+    "ast_hash": "2dfa590877dc4fc9a9793a50d536db57",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/bins/BinFormPage.jsx": {
+    "mtime": 1797092205.806387,
+    "seen": 1797095661.748573,
+    "ast_hash": "18259de80650ca1f24d8cbef4c760fe0",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/bins/BinsListPage.jsx": {
+    "mtime": 1797092205.9721498,
+    "seen": 1797095661.7485743,
+    "ast_hash": "3735bac75ec9697fec5d11edb4e45030",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/bins/BinsMapPage.jsx": {
+    "mtime": 1797092206.1234462,
+    "seen": 1797095661.7485752,
+    "ast_hash": "56d61ea097b5edc688f82c15121da238",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/binsApi.js": {
+    "mtime": 1797092206.2612844,
+    "seen": 1797095661.7485805,
+    "ast_hash": "1a30c09d7ccfe882badf195d6e2facd6",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/formatDate.js": {
+    "mtime": 1797092206.4139338,
+    "seen": 1797095661.7485816,
+    "ast_hash": "f4e437581fd34a0ed883a05b76fa228c",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/statusColors.js": {
+    "mtime": 1797092206.455492,
+    "seen": 1797095661.7485828,
+    "ast_hash": "89d225610f571231536a704761621b4d",
+    "semantic_hash": ""
+  },
   "frontend/package-lock.json": {
-    "mtime": 1794668551.2526207,
-    "seen": 1794760239.1957023,
-    "ast_hash": "b1b9c4c71826820aacceceb860c8fee5",
+    "mtime": 1797092204.869611,
+    "seen": 1797095661.7486029,
+    "ast_hash": "313acd65d9aef141348cc65d0818c709",
     "semantic_hash": ""
   }
 }
