@@ -17,7 +17,7 @@ no Python-side list loading regardless of dataset size.
 from datetime import timedelta
 
 from django.conf import settings
-from django.db.models import Q, OuterRef, Subquery
+from django.db.models import Count, Q, OuterRef, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
@@ -245,3 +245,45 @@ def ward_list(request):
     # Strip any whitespace-only entries that passed model-level validation
     result = [w for w in wards if w.strip()]
     return Response(result)
+
+
+# ── summary ──────────────────────────────────────────────────────────────────
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def summary(request):
+    """
+    GET /api/bins/summary/
+
+    Returns aggregated bin counts by status for the dashboard overview:
+      {total, normal, high, critical, offline, inactive}
+
+    Buckets are mutually exclusive and mirror the priority order of
+    _compute_status() / _apply_status_filter(): inactive → offline →
+    critical → high → normal. Each bucket therefore counts exactly the
+    bins that GET /api/bins/?status=<bucket> would return, and the five
+    status buckets always sum to "total".
+
+    Count(..., filter=Q(...)) compiles to a single SQL CASE WHEN
+    aggregation over the annotated queryset — one query, no per-bin
+    queries and no rows loaded into Python.
+    """
+    high     = settings.BIN_THRESHOLD_HIGH
+    critical = settings.BIN_THRESHOLD_CRITICAL
+    cutoff   = timezone.now() - timedelta(hours=settings.BIN_OFFLINE_HOURS)
+
+    fresh = Q(is_active=True, latest_at__gte=cutoff)
+    stale = Q(latest_at__isnull=True) | Q(latest_at__lt=cutoff)
+
+    counts = _annotated_bins_qs().aggregate(
+        total=Count("pk"),
+        inactive=Count("pk", filter=Q(is_active=False)),
+        offline=Count("pk", filter=Q(is_active=True) & stale),
+        critical=Count("pk", filter=fresh & Q(latest_fill__gte=critical)),
+        high=Count(
+            "pk",
+            filter=fresh & Q(latest_fill__gte=high, latest_fill__lt=critical),
+        ),
+        normal=Count("pk", filter=fresh & Q(latest_fill__lt=high)),
+    )
+    return Response(counts)

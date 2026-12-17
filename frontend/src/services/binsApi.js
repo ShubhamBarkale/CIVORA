@@ -11,6 +11,7 @@
  *   PATCH  /api/bins/{bin_id}/           partial update
  *   GET    /api/bins/{bin_id}/readings/  paginated reading history
  *   POST   /api/bins/{bin_id}/readings/  submit a fill-level reading
+ *   GET    /api/bins/summary/            aggregated counts by status
  */
 
 import api from './api'
@@ -55,3 +56,19 @@ export const addReading = (binId, data) =>
  * Corresponds to GET /api/bins/geo/
  */
 export const getBinsGeo = () => api.get('/api/bins/geo/')
+
+/**
+ * Fetch the sorted, deduplicated list of ward names.
+ * Deduplication is case-insensitive on the backend, so "Ward 1" and "ward 1"
+ * return as a single entry. Returns a flat array of strings.
+ * Corresponds to GET /api/bins/wards/
+ */
+export const getWards = () => api.get('/api/bins/wards/')
+
+/**
+ * Fetch aggregated bin counts by status for the dashboard.
+ * Returns { total, normal, high, critical, offline, inactive } — every
+ * number comes from the database; nothing is derived client-side.
+ * Corresponds to GET /api/bins/summary/
+ */
+export const getBinsSummary = () => api.get('/api/bins/summary/')

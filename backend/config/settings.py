@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "core",
     "apps.authentication",
     "apps.bins",
+    "apps.employees",
+    "apps.operations",
 ]
 
 MIDDLEWARE = [

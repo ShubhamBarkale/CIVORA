@@ -32,6 +32,13 @@
 
   /* Typography */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Sidebar */
+  --sidebar-width:         250px;
+  --sidebar-bg:            #0F2942;
+  --sidebar-border:        #1E3A5F;
+  --sidebar-active-bg:     #163859;
+  --sidebar-active-border: #60A5FA;
 }
 
 /* Base reset */

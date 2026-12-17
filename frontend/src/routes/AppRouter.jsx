@@ -11,6 +11,9 @@ import BinsListPage     from '../pages/bins/BinsListPage'
 import BinFormPage      from '../pages/bins/BinFormPage'
 import BinDetailPage    from '../pages/bins/BinDetailPage'
 import BinsMapPage      from '../pages/bins/BinsMapPage'
+import EmployeesListPage   from '../pages/employees/EmployeesListPage'
+import EmployeeFormPage    from '../pages/employees/EmployeeFormPage'
+import EmployeeDetailPage  from '../pages/employees/EmployeeDetailPage'
 
 /**
  * AppRouter — single source of truth for all routes.
@@ -46,6 +49,11 @@ export default function AppRouter() {
               <Route path="bins/map"         element={<BinsMapPage />} />
               <Route path="bins/:binId"      element={<BinDetailPage />} />
               <Route path="bins/:binId/edit" element={<BinFormPage />} />
+              {/* Employee Management — Part 4.1 */}
+              <Route path="employees"                   element={<EmployeesListPage />} />
+              <Route path="employees/new"               element={<EmployeeFormPage />} />
+              <Route path="employees/:employeeId"       element={<EmployeeDetailPage />} />
+              <Route path="employees/:employeeId/edit"  element={<EmployeeFormPage />} />
             </Route>
           </Route>
 

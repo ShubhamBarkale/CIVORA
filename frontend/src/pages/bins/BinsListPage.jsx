@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Plus, Search, X } from 'lucide-react'
 
-import { getBins }       from '../../services/binsApi'
+import { getBins, getWards } from '../../services/binsApi'
 import BinStatusBadge    from '../../components/bins/BinStatusBadge'
 import FillLevelBar      from '../../components/bins/FillLevelBar'
 import Pagination        from '../../components/bins/Pagination'
@@ -56,12 +56,30 @@ export default function BinsListPage() {
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
 
+  // ── Ward dropdown state ───────────────────────────────────────────────────
+  // wardOptions: sorted, deduplicated list from GET /api/bins/wards/
+  // wardsLoading: true until the wards fetch resolves (success or failure)
+  const [wardOptions,  setWardOptions]  = useState([])
+  const [wardsLoading, setWardsLoading] = useState(true)
+
   // ── Sync rawSearch input when URL changes via Back/Forward ────────────────
   // Safe: when the user typed, debounce sets the URL to rawSearch's value,
   // then this effect fires and sets rawSearch to that same value → no-op.
   useEffect(() => {
     setRawSearch(urlSearch)
   }, [urlSearch])
+
+  // ── Fetch ward options once on mount ──────────────────────────────────────
+  // Fetched once — wards change only when bins are added/edited, not in
+  // real time, so a single mount-time fetch is correct here.
+  // On failure wardOptions stays [] → the dropdown shows "All Wards" only,
+  // which is non-critical and does not display an error to the user.
+  useEffect(() => {
+    getWards()
+      .then(({ data }) => setWardOptions(data))
+      .catch(() => setWardOptions([]))
+      .finally(() => setWardsLoading(false))
+  }, [])
 
   // ── Debounce: push rawSearch → URL after 300 ms ───────────────────────────
   useEffect(() => {
@@ -207,16 +225,28 @@ export default function BinsListPage() {
           </div>
 
           {/* Ward */}
-          <input
-            type="text"
-            placeholder="Ward"
+          {/* Dropdown populated from GET /api/bins/wards/ (case-insensitive dedup).
+              Falls back to "All Wards" only when wardOptions is empty (wards fetch
+              failed or no bins exist). An unknown ?ward= value already in the URL
+              is preserved as an extra option so the active filter stays visible. */}
+          <select
             value={ward}
             onChange={e => setParam('ward', e.target.value)}
-            style={{ ...inputStyle, width: '120px' }}
-            onFocus={e => (e.target.style.borderColor = 'var(--color-secondary)')}
-            onBlur={e  => (e.target.style.borderColor = 'var(--color-border)')}
+            disabled={wardsLoading}
+            style={{ ...selectStyle, minWidth: '130px', opacity: wardsLoading ? 0.6 : 1 }}
             aria-label="Filter by ward"
-          />
+          >
+            <option value="">All Wards</option>
+            {/* If the URL already contains a ward value that isn't in the fetched
+                list (edge case: stale bookmark), surface it so the user sees their
+                current filter and can clear it rather than having a silent mismatch. */}
+            {ward && !wardOptions.includes(ward) && (
+              <option value={ward}>{ward}</option>
+            )}
+            {wardOptions.map(w => (
+              <option key={w} value={w}>{w}</option>
+            ))}
+          </select>
 
           {/* Type */}
           <select

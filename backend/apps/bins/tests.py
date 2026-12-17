@@ -1,5 +1,5 @@
 """
-Smart Bin backend tests — 61 test cases (T1–T49 + 12 auth).
+Smart Bin backend tests — 70 test cases (T1–T58 + 12 auth).
 
 Classes:
   BinCRUDTest           T1–T10   CRUD operations and validation
@@ -8,6 +8,7 @@ Classes:
   ReadingTest           T22–T28  Reading creation, validation, history
   GeoAndWardTest        T29–T40  Geo and ward API endpoints
   IsDemoTest            T41–T49  is_demo field, management commands, API safety
+  SummaryTest           T50–T58  GET /api/bins/summary/ aggregated status counts
 """
 
 import datetime
@@ -685,3 +686,144 @@ class IsDemoTest(APITestCase):
 
         self.assertEqual(Bin.objects.filter(is_demo=True).count(),  before_demo)
         self.assertEqual(Bin.objects.filter(is_demo=False).count(), before_real)
+
+
+# ── T50–T58  GET /api/bins/summary/ ──────────────────────────────────────────
+
+class SummaryTest(APITestCase):
+    """
+    Tests for the dashboard aggregation endpoint added in Stage 4.2 Phase A.
+
+    Bucket definitions must stay mutually exclusive and must agree with the
+    ?status= filters of GET /api/bins/ (same thresholds, same offline window,
+    same inactive-first priority).
+    """
+
+    SUMMARY_URL = "/api/bins/summary/"
+    BUCKETS = ("total", "normal", "high", "critical", "offline", "inactive")
+
+    def setUp(self):
+        self.staff   = _make_staff()
+        self.regular = _make_regular()
+        _auth(self.client, self.staff)
+
+    # T50 — empty database: every bucket present and zero
+    def test_T50_empty_database_all_zero(self):
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        for bucket in self.BUCKETS:
+            self.assertIn(bucket, r.data, msg=f"Missing bucket: {bucket}")
+            self.assertEqual(r.data[bucket], 0,
+                             msg=f"Expected 0 for '{bucket}', got {r.data[bucket]}")
+
+    # T51 — one bin per status: each bucket counts exactly one
+    def test_T51_counts_each_status(self):
+        b_normal   = _create_bin(bin_id="SUM-NRM")
+        b_high     = _create_bin(bin_id="SUM-HI",  name="High Bin")
+        b_critical = _create_bin(bin_id="SUM-CRI", name="Critical Bin")
+        b_offline  = _create_bin(bin_id="SUM-OFF", name="Offline Bin")
+        b_inactive = _create_bin(bin_id="SUM-INA", name="Inactive Bin",
+                                 is_active=False)
+
+        _add_reading(b_normal,   fill=50)
+        _add_reading(b_high,     fill=75)
+        _add_reading(b_critical, fill=92)
+        _add_reading(b_offline,  fill=40, hours_ago=25)
+        _add_reading(b_inactive, fill=92)   # inactive overrides critical fill
+
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(r.data["total"],     5)
+        self.assertEqual(r.data["normal"],   1)
+        self.assertEqual(r.data["high"],      1)
+        self.assertEqual(r.data["critical"], 1)
+        self.assertEqual(r.data["offline"],   1)
+        self.assertEqual(r.data["inactive"], 1)
+
+    # T52 — mutual exclusivity: inactive bin with critical reading is only inactive
+    def test_T52_inactive_overrides_critical(self):
+        b = _create_bin(bin_id="SUM-OVR", is_active=False, name="Inactive Bin")
+        _add_reading(b, fill=92)
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.data["inactive"], 1)
+        self.assertEqual(r.data["critical"], 0)
+        self.assertEqual(r.data["total"],    1)
+
+    # T53 — offline: active bin with no reading at all
+    def test_T53_offline_when_no_reading(self):
+        _create_bin(bin_id="SUM-NOREAD", name="No Reading Bin")
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.data["offline"], 1)
+        self.assertEqual(r.data["normal"],  0)
+        self.assertEqual(r.data["total"],   1)
+
+    # T54 — threshold boundaries: 69→normal, 70→high, 89→high, 90→critical
+    def test_T54_threshold_boundaries(self):
+        bins = {
+            69: _create_bin(bin_id="SUM-B69", name="Boundary 69"),
+            70: _create_bin(bin_id="SUM-B70", name="Boundary 70"),
+            89: _create_bin(bin_id="SUM-B89", name="Boundary 89"),
+            90: _create_bin(bin_id="SUM-B90", name="Boundary 90"),
+        }
+        for fill, b in bins.items():
+            _add_reading(b, fill=fill)
+
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.data["total"],    4)
+        self.assertEqual(r.data["normal"],   1)
+        self.assertEqual(r.data["high"],     2)
+        self.assertEqual(r.data["critical"], 1)
+
+    # T55 — unauthenticated → 401
+    def test_T55_unauthenticated(self):
+        self.client.credentials()
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # T56 — non-staff (is_staff=False) → 403
+    def test_T56_non_staff_forbidden(self):
+        _auth(self.client, self.regular)
+        r = self.client.get(self.SUMMARY_URL)
+        self.assertEqual(r.status_code, status.HTTP_403_FORBIDDEN)
+
+    # T57 — buckets are mutually exclusive: the five statuses sum to total
+    def test_T57_buckets_sum_to_total(self):
+        b1 = _create_bin(bin_id="SUM-M1")
+        b2 = _create_bin(bin_id="SUM-M2", name="Mixed Two")
+        b3 = _create_bin(bin_id="SUM-M3", name="Inactive Mixed", is_active=False)
+        _add_reading(b1, fill=85)              # high
+        _add_reading(b2, fill=95)              # critical
+        # b3 has no reading → but inactive takes priority
+
+        r = self.client.get(self.SUMMARY_URL)
+        counted = sum(r.data[b] for b in
+                      ("normal", "high", "critical", "offline", "inactive"))
+        self.assertEqual(counted, r.data["total"])
+        self.assertEqual(r.data["total"], 3)
+
+    # T58 — consistency with the list API: ?status= count matches each bucket
+    def test_T58_consistent_with_status_filter_counts(self):
+        b_normal   = _create_bin(bin_id="SUM-C-NRM")
+        b_high     = _create_bin(bin_id="SUM-C-HI",  name="High Bin C")
+        b_critical = _create_bin(bin_id="SUM-C-CRI", name="Critical Bin C")
+        b_offline  = _create_bin(bin_id="SUM-C-OFF", name="Offline Bin C")
+        b_inactive = _create_bin(bin_id="SUM-C-INA", name="Inactive Bin C",
+                                 is_active=False)
+
+        _add_reading(b_normal,   fill=50)
+        _add_reading(b_high,     fill=75)
+        _add_reading(b_critical, fill=92)
+        _add_reading(b_offline,  fill=40, hours_ago=25)
+        _add_reading(b_inactive, fill=92)
+
+        s = self.client.get(self.SUMMARY_URL).data
+        for bucket in ("normal", "high", "critical", "offline", "inactive"):
+            r = self.client.get(f"/api/bins/?status={bucket}")
+            self.assertEqual(
+                r.data["count"], s[bucket],
+                msg=(f"List count for status='{bucket}' ({r.data['count']}) "
+                     f"disagrees with summary bucket ({s[bucket]})")
+            )
+        # Total must equal the unfiltered list count too
+        r = self.client.get("/api/bins/")
+        self.assertEqual(r.data["count"], s["total"])

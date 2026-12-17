@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link }                          from 'react-router-dom'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer } from 'react-leaflet'
 import { Loader2, RefreshCw }             from 'lucide-react'
 import 'leaflet/dist/leaflet.css'
 
 import { getBinsGeo }     from '../../services/binsApi'
 import { STATUS_COLORS }  from '../../utils/statusColors'
-import BinStatusBadge     from '../../components/bins/BinStatusBadge'
-import MapMarkerPopup     from '../../components/bins/MapMarkerPopup'
+import BinCircleMarker    from '../../components/bins/BinCircleMarker'
+import FitMapBounds       from '../../components/bins/FitMapBounds'
 
 /**
  * BinsMapPage — geographical view of all registered bins.
@@ -35,21 +35,6 @@ const STATUS_OPTIONS = [
 // Fallback centre when no bins have coordinates — Nashik, Maharashtra, India
 const DEFAULT_CENTER = [19.9975, 73.7898]
 const DEFAULT_ZOOM   = 12
-
-// ── FitBounds child component ─────────────────────────────────────────────────
-// Calls map.fitBounds() after mount whenever the bounds change.
-// Must be a child of MapContainer so useMap() has access to the map instance.
-function FitBounds({ bounds }) {
-  const map = useMap()
-
-  useEffect(() => {
-    if (bounds.length > 0) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 })
-    }
-  }, [map, bounds])
-
-  return null
-}
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function BinsMapPage() {
@@ -220,25 +205,11 @@ export default function BinsMapPage() {
               />
 
               {/* Fit all bins into view on initial load */}
-              <FitBounds bounds={bounds} />
+              <FitMapBounds bounds={bounds} />
 
               {/* One CircleMarker per visible bin */}
               {visibleBins.map(bin => (
-                <CircleMarker
-                  key={bin.bin_id}
-                  center={[parseFloat(bin.latitude), parseFloat(bin.longitude)]}
-                  radius={8}
-                  pathOptions={{
-                    color:       '#ffffff',       // white border
-                    weight:      1.5,
-                    fillColor:   STATUS_COLORS[bin.status] ?? STATUS_COLORS.offline,
-                    fillOpacity: 0.9,
-                  }}
-                >
-                  <Popup minWidth={220}>
-                    <MapMarkerPopup bin={bin} />
-                  </Popup>
-                </CircleMarker>
+                <BinCircleMarker key={bin.bin_id} bin={bin} />
               ))}
             </MapContainer>
           </div>
