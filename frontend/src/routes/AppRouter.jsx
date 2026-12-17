@@ -14,6 +14,9 @@ import BinsMapPage      from '../pages/bins/BinsMapPage'
 import EmployeesListPage   from '../pages/employees/EmployeesListPage'
 import EmployeeFormPage    from '../pages/employees/EmployeeFormPage'
 import EmployeeDetailPage  from '../pages/employees/EmployeeDetailPage'
+import VehiclesListPage   from '../pages/vehicles/VehiclesListPage'
+import VehicleFormPage    from '../pages/vehicles/VehicleFormPage'
+import VehicleDetailPage  from '../pages/vehicles/VehicleDetailPage'
 
 /**
  * AppRouter — single source of truth for all routes.
@@ -54,6 +57,11 @@ export default function AppRouter() {
               <Route path="employees/new"               element={<EmployeeFormPage />} />
               <Route path="employees/:employeeId"       element={<EmployeeDetailPage />} />
               <Route path="employees/:employeeId/edit"  element={<EmployeeFormPage />} />
+              {/* Vehicle Management — Part 4.2 */}
+              <Route path="vehicles"                             element={<VehiclesListPage />} />
+              <Route path="vehicles/new"                         element={<VehicleFormPage />} />
+              <Route path="vehicles/:registrationNumber"         element={<VehicleDetailPage />} />
+              <Route path="vehicles/:registrationNumber/edit"    element={<VehicleFormPage />} />
             </Route>
           </Route>
 

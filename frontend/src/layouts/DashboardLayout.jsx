@@ -7,6 +7,7 @@ import {
   Map,
   Menu,
   Trash2,
+  Truck,
   UserCog,
   X,
 } from 'lucide-react'
@@ -47,6 +48,8 @@ const PAGE_TITLES = {
   '/dashboard/bins/map':     'Bin Map',
   '/dashboard/employees':    'Employees',
   '/dashboard/employees/new':'Register New Employee',
+  '/dashboard/vehicles':    'Vehicles',
+  '/dashboard/vehicles/new':'Register New Vehicle',
 }
 
 function getPageTitle(pathname) {
@@ -57,6 +60,10 @@ function getPageTitle(pathname) {
   // /dashboard/employees/:employeeId/edit  or  /dashboard/employees/:employeeId
   if (pathname.startsWith('/dashboard/employees/')) {
     return pathname.endsWith('/edit') ? 'Edit Employee' : 'Employee Details'
+  }
+  // /dashboard/vehicles/:registrationNumber/edit  or  /dashboard/vehicles/:registrationNumber
+  if (pathname.startsWith('/dashboard/vehicles/')) {
+    return pathname.endsWith('/edit') ? 'Edit Vehicle' : 'Vehicle Details'
   }
   return 'CIVORA Admin'
 }
@@ -248,6 +255,12 @@ export default function DashboardLayout() {
           to="/dashboard/employees"
           icon={UserCog}
           label="Employees"
+          onClick={() => setSidebarOpen(false)}
+        />
+        <SidebarNavLink
+          to="/dashboard/vehicles"
+          icon={Truck}
+          label="Vehicles"
           onClick={() => setSidebarOpen(false)}
         />
       </nav>

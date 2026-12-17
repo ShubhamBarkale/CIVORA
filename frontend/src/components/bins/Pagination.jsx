@@ -7,9 +7,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
  *   page         (number)    current 1-based page number
  *   count        (number)    total item count from API
  *   pageSize     (number)    items per page (default 20, matches backend PAGE_SIZE)
+ *   noun         (string)    summary label (default 'bins'; employees/vehicles pass their own)
  *   onPageChange (function)  called with the new page number
  */
-export default function Pagination({ page, count, pageSize = 20, onPageChange }) {
+export default function Pagination({ page, count, pageSize = 20, noun = 'bins', onPageChange }) {
   const totalPages = Math.ceil(count / pageSize)
   const from       = count === 0 ? 0 : (page - 1) * pageSize + 1
   const to         = Math.min(page * pageSize, count)
@@ -44,7 +45,7 @@ export default function Pagination({ page, count, pageSize = 20, onPageChange })
       {/* Summary */}
       <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
         Showing <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>{from}–{to}</span> of{' '}
-        <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>{count}</span> bins
+        <span style={{ color: 'var(--color-text)', fontWeight: 500 }}>{count}</span> {noun}
       </p>
 
       {/* Controls */}

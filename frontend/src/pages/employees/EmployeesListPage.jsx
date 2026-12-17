@@ -397,6 +397,7 @@ export default function EmployeesListPage() {
           <Pagination
             page={page}
             count={count}
+            noun="employees"
             onPageChange={handlePageChange}
           />
         </div>
